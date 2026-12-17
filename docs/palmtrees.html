@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Nelson Hernandez Ubeda">
+<meta name="author" content="Nelson Hernandez">
 <meta name="dcterms.date" content="2026-09-30">
-<meta name="description" content="How tall do palms grow? Comparing maximum stem height across palm subfamilies, using TidyTuesday data.">
+<meta name="description" content="How tall do palms grow? Comparing maximum stem height across palm subfamilies.">
 
 <title>Palm Trees – Nelson Hernandez</title>
 <style>
@@ -301,10 +301,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data-viz" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Data Viz</span>
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-projects" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Projects</span>
     </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-data-viz">    
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-projects">    
         <li>
     <a class="dropdown-item" href="./palmtrees.html">
  <span class="dropdown-text">Palm Trees</span></a>
@@ -321,6 +321,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="./officewriters.html">
  <span class="dropdown-text">The Office Writers</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./traffic-stops.html">
+ <span class="dropdown-text">Traffic Stops</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item">
@@ -330,7 +334,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/nelson-hernandez47/ds002-website"> <i class="bi bi-github" role="img" aria-label="Source code for this site on GitHub">
+    <a class="nav-link" href="https://github.com/nelson-hernandez47/nelson-hernandez47.github.io"> <i class="bi bi-github" role="img" aria-label="Source code for this site on GitHub">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -368,7 +372,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    <p>How tall do palms grow? Comparing maximum stem height across palm subfamilies, using TidyTuesday data.</p>
+    <p>How tall do palms grow? Comparing maximum stem height across palm subfamilies.</p>
   </div>
 </div>
 
@@ -378,7 +382,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Author</div>
     <div class="quarto-title-meta-contents">
-             <p>Nelson Hernandez Ubeda </p>
+             <p>Nelson Hernandez </p>
           </div>
   </div>
     
@@ -399,19 +403,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
-<p>This analysis uses the TidyTuesday dataset from March 18, 2025, which comes from PalmTraits 1.0, a global database of functional traits for palm species (family Arecaceae). Each row is one palm species. The columns describe its growth form, stem and leaf measurements, and fruit characteristics.</p>
-<p>Palms come in very different sizes. Some have no visible stem at all, and others grow into tall canopy trees. The plot below compares the maximum recorded stem height of each species across the palm subfamilies. Because heights range from well under a meter to tens of meters, the x-axis uses a log scale.</p>
+<p>This analysis uses PalmTraits 1.0, a global database of functional traits for palm species (family Arecaceae) put together by Kissling et al.&nbsp;(2019). I use the version of the data shared by TidyTuesday on March 18, 2025 (R for Data Science Online Learning Community, 2025). Each row is one palm species, and the columns describe its growth form, stem and leaf measurements, and fruit characteristics.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>palmtrees <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="st">'https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-03-18/palmtrees.csv'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>palmtrees <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-03-18/palmtrees.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
 <section id="stem-height-by-subfamily" class="level2">
 <h2 class="anchored" data-anchor-id="stem-height-by-subfamily">Stem height by subfamily</h2>
+<p>Palms come in very different sizes: some have no visible stem at all, and others grow into tall canopy trees. To compare the subfamilies, I plot the maximum recorded stem height of every species in <a href="#fig-palm-height" class="quarto-xref">Figure&nbsp;1</a>. I keep only species with a recorded height above 0, since species with no above-ground stem are listed with a height of 0, and I order the subfamilies by their median height. Because heights range from a few centimeters to over 100 meters, the x-axis uses a log scale.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -431,19 +435,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="palmtrees_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" alt="Boxplots of maximum stem height in meters, on a log scale, for each palm subfamily, with one dot per species." width="672"></p>
+<div id="fig-palm-height" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Boxplots of maximum stem height in meters, on a log scale, for each palm subfamily, with one dot per species.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-palm-height-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="palmtrees_files/figure-html/fig-palm-height-1.png" class="img-fluid figure-img" alt="Boxplots of maximum stem height in meters, on a log scale, for each palm subfamily, with one dot per species." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-palm-height-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Maximum stem height of palm species in each subfamily, on a log scale. Each dot is one species, and each box shows the middle 50% of the species in that subfamily. Subfamilies are ordered by median height.
+</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Each dot is one species, and each box shows the middle 50% of species in that subfamily. Subfamilies are ordered by median height.</p>
+<p>The typical species differs quite a bit between subfamilies. Arecoideae, the subfamily with the most species, has the shortest median height at 5 meters, while Calamoideae has the tallest at 15 meters. Every subfamily also covers a wide range: Arecoideae alone runs from 2 centimeters to 55 meters. The longest stems in the data, up to 170 meters for Calamus manan, belong to rattans in Calamoideae. Rattans are climbing palms, so for them this number measures the length of a stem that climbs through other trees rather than how tall the palm stands. The fifth palm subfamily, Nypoideae, does not appear in the plot, because its only species, Nypa fruticans, has no above-ground stem.</p>
 </section>
 <section id="sources" class="level2">
 <h2 class="anchored" data-anchor-id="sources">Sources</h2>
-<p><strong>TidyTuesday:</strong> R for Data Science Online Learning Community (2025). <em>Palm Trees</em>, TidyTuesday, March 18, 2025. Curated by Lydia Gibson. <a href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md" class="uri">https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md</a></p>
-<p><strong>Original data:</strong> Kissling, W. D., Balslev, H., Baker, W. J., et al.&nbsp;(2019). PalmTraits 1.0, a species-level functional trait database of palms worldwide. <em>Scientific Data</em>, 6, 178. <a href="https://doi.org/10.1038/s41597-019-0189-0" class="uri">https://doi.org/10.1038/s41597-019-0189-0</a></p>
+<p>Kissling, W. D., Balslev, H., Baker, W. J., et al.&nbsp;(2019). PalmTraits 1.0, a species-level functional trait database of palms worldwide. Scientific Data, 6, 178. <a href="https://doi.org/10.1038/s41597-019-0189-0" class="uri">https://doi.org/10.1038/s41597-019-0189-0</a></p>
+<p>R for Data Science Online Learning Community (2025). Palm Trees. TidyTuesday, March 18, 2025. Curated by Lydia Gibson. <a href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md" class="uri">https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md</a></p>
 <p>The data reached TidyTuesday through the <a href="https://github.com/EmilHvitfeldt/palmtrees"><code>palmtrees</code></a> R package by Emil Hvitfeldt.</p>
 
 

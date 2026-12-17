@@ -1,8 +1,8 @@
 ---
 title: "Palm Trees"
 description: |
-  How tall do palms grow? Comparing maximum stem height across palm subfamilies, using TidyTuesday data.
-author: Nelson Hernandez Ubeda
+  How tall do palms grow? Comparing maximum stem height across palm subfamilies.
+author: Nelson Hernandez
 date: September 30, 2026
 format:
   html:
@@ -14,20 +14,25 @@ execute:
 
 ## The data
 
-This analysis uses the TidyTuesday dataset from March 18, 2025, which comes from PalmTraits 1.0, a global database of functional traits for palm species (family Arecaceae). Each row is one palm species. The columns describe its growth form, stem and leaf measurements, and fruit characteristics.
-
-Palms come in very different sizes. Some have no visible stem at all, and others grow into tall canopy trees. The plot below compares the maximum recorded stem height of each species across the palm subfamilies. Because heights range from well under a meter to tens of meters, the x-axis uses a log scale.
+This analysis uses PalmTraits 1.0, a global database of functional traits for palm species (family Arecaceae) put together by Kissling et al. (2019). I use the version of the data shared by TidyTuesday on March 18, 2025 (R for Data Science Online Learning Community, 2025). Each row is one palm species, and the columns describe its growth form, stem and leaf measurements, and fruit characteristics.
 
 ```{r}
+#| label: load-data
+
 library(tidyverse)
 
-palmtrees <- readr::read_csv('https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-03-18/palmtrees.csv')
+palmtrees <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-03-18/palmtrees.csv")
 ```
 
 ## Stem height by subfamily
 
+Palms come in very different sizes: some have no visible stem at all, and others grow into tall canopy trees. To compare the subfamilies, I plot the maximum recorded stem height of every species in @fig-palm-height. I keep only species with a recorded height above 0, since species with no above-ground stem are listed with a height of 0, and I order the subfamilies by their median height. Because heights range from a few centimeters to over 100 meters, the x-axis uses a log scale.
+
 ```{r}
+#| label: fig-palm-height
+#| fig-cap: "Maximum stem height of palm species in each subfamily, on a log scale. Each dot is one species, and each box shows the middle 50% of the species in that subfamily. Subfamilies are ordered by median height."
 #| fig-alt: "Boxplots of maximum stem height in meters, on a log scale, for each palm subfamily, with one dot per species."
+
 palmtrees |>
   filter(!is.na(max_stem_height_m), max_stem_height_m > 0, !is.na(palm_subfamily)) |>
   mutate(palm_subfamily = fct_reorder(palm_subfamily, max_stem_height_m, .fun = median)) |>
@@ -44,12 +49,12 @@ palmtrees |>
   theme_minimal()
 ```
 
-Each dot is one species, and each box shows the middle 50% of species in that subfamily. Subfamilies are ordered by median height.
+The typical species differs quite a bit between subfamilies. Arecoideae, the subfamily with the most species, has the shortest median height at 5 meters, while Calamoideae has the tallest at 15 meters. Every subfamily also covers a wide range: Arecoideae alone runs from 2 centimeters to 55 meters. The longest stems in the data, up to 170 meters for Calamus manan, belong to rattans in Calamoideae. Rattans are climbing palms, so for them this number measures the length of a stem that climbs through other trees rather than how tall the palm stands. The fifth palm subfamily, Nypoideae, does not appear in the plot, because its only species, Nypa fruticans, has no above-ground stem.
 
 ## Sources
 
-**TidyTuesday:** R for Data Science Online Learning Community (2025). *Palm Trees*, TidyTuesday, March 18, 2025. Curated by Lydia Gibson. <https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md>
+Kissling, W. D., Balslev, H., Baker, W. J., et al. (2019). PalmTraits 1.0, a species-level functional trait database of palms worldwide. Scientific Data, 6, 178. <https://doi.org/10.1038/s41597-019-0189-0>
 
-**Original data:** Kissling, W. D., Balslev, H., Baker, W. J., et al. (2019). PalmTraits 1.0, a species-level functional trait database of palms worldwide. *Scientific Data*, 6, 178. <https://doi.org/10.1038/s41597-019-0189-0>
+R for Data Science Online Learning Community (2025). Palm Trees. TidyTuesday, March 18, 2025. Curated by Lydia Gibson. <https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md>
 
 The data reached TidyTuesday through the [`palmtrees`](https://github.com/EmilHvitfeldt/palmtrees) R package by Emil Hvitfeldt.

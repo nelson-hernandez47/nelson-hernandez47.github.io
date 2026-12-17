@@ -1,7 +1,7 @@
 ---
 title: "The Office Writers"
 description: |
-  A permutation test of whether episodes of The Office written by cast members were rated higher on IMDb than episodes written by everyone else.
+  Permutation tests of whether episodes of The Office written by cast members were rated higher on IMDb than episodes written by everyone else.
 author: Nelson Hernandez
 date: November 5, 2026
 format:
@@ -14,7 +14,7 @@ execute:
 
 ## What I plan to do
 
-One of my favorite fun facts is that several of the people who wrote episodes of The Office were also in the cast! In this project I test whether the episodes they wrote were rated higher on IMDb than episodes written by everyone else, by more than we would expect if the writer had nothing to do with the rating. I write a function that randomly shuffles which episodes count as "actor-writer" episodes and recomputes the gap in mean rating, and then I use `map_dbl()` to repeat that shuffle 5,000 times to see what gaps chance alone produces. Because the actor-writers wrote most of their episodes in the early seasons, which were rated higher on average than the later ones, I also run a second version of the test that only shuffles episodes within the same season.
+One of my favorite fun facts is that several of the people who wrote episodes of The Office were also in the cast! In this project I compare the IMDb ratings of the episodes they wrote with the ratings of episodes written by everyone else. Because the data include every episode of the show, I can describe that difference directly. I then use a permutation test to ask whether the difference is larger than what we would expect if the writer had nothing to do with the rating. I write a function that randomly shuffles which episodes count as "actor-writer" episodes and recomputes the gap in mean rating, and then I use `map_dbl()` to repeat that shuffle 5,000 times to see what gaps chance alone produces. The actor-writers wrote more of their episodes in the early seasons, and the early seasons were rated higher on average than the later ones, so I also run a second version of the test that only compares episodes with other episodes from the same season.
 
 ## Background and research question
 
@@ -26,11 +26,11 @@ The Office (US) ran for nine seasons on NBC, from 2005 to 2013. Several of its w
 - Michael Schur, who played Mose Schrute, Dwight's cousin
 - Steve Carell, who played Michael Scott
 
-For the sake fo this project, I call these five the actor-writers. Additionally, I only count writers who played a main or recurring character, not writers who showed up once as a guest.
+For the sake of this project, I call these five the actor-writers. Additionally, I only count writers who played a main or recurring character, not writers who showed up once as a guest.
 
 This question came to my mind because an actor-writer knows the characters from the inside. They perform in the scenes, they know what the other actors do well, and they have a personal stake in how the show turns out. I believe that if that inside knowledge makes for better episodes, their episodes should be rated higher. However, every script on a show like this gets rewritten by the whole writers' room, so the name in the credits might not matter at all.
 
-This is my research question: Do episodes of The Office written by an actor-writer have a higher mean IMDb rating than episodes written by other writers?
+This is my research question: Do episodes of The Office written by an actor-writer have a higher mean IMDb rating than episodes written by other writers, by more than random assignment of writers to episodes would produce?
 
 The variables I use are:
 
@@ -40,6 +40,8 @@ The variables I use are:
 - `season`: the season the episode aired in, which I use in the second version of the test
 
 ## The data
+
+I got the data from the schrute R package by Brad Lindblad (Lindblad, n.d.). The idea to use this dataset came from TidyTuesday, which featured the same data on March 17, 2020 (TidyTuesday, 2020). The transcripts were typed up by fans on the Forever Dreaming transcripts site, which the package author scraped. The writer credits come from a table of each episode's credited writers and directors that the package author added, and the IMDb ratings are averages of votes by IMDb users, which TidyTuesday collected from data.world in 2020 and the package joined onto the transcripts.
 
 ```{r}
 #| label: load-data
@@ -52,6 +54,8 @@ library(knitr)
 
 office <- schrute::theoffice
 ```
+
+Each row of `theoffice` is one line of dialogue, so I first collapse the data to one row per episode. It is important to note that two-part episodes, which are some of the most popular, appear as a single episode in this data. To flag the actor-writer episodes, `str_split()` breaks each writing credit into separate names, and `map_lgl()` goes through the episodes one at a time and checks whether any of those names is on the actor-writer list. I match full names exactly, so a different writer with the same last name, Warren Lieberstein, is not counted.
 
 ```{r}
 #| label: episodes
@@ -78,27 +82,21 @@ episodes <- office |>
     writer_type = if_else(actor_writer, "Actor-writer", "Other writers")
   )
 
+# number of actor-writer episodes and all episodes in each season
 aw_by_season <- episodes |>
   group_by(season) |>
   summarize(aw = sum(actor_writer), total = n())
-
-# single numbers are used in the text
-n_aw <- episodes |> filter(actor_writer) |> nrow()
-n_other <- episodes |> filter(!actor_writer) |> nrow()
-s2_aw <- aw_by_season |> filter(season == 2) |> pull(aw)
-s2_total <- aw_by_season |> filter(season == 2) |> pull(total)
-s9_aw <- aw_by_season |> filter(season == 9) |> pull(aw)
-s9_total <- aw_by_season |> filter(season == 9) |> pull(total)
 ```
 
-Each row of `theoffice` is one line of dialogue, so I first collapse the data to one row per episode. It is important to note that two-part episodes, which are some of the most popular, appear as a single episode in this data, which leaves `r nrow(episodes)` episodes. Of these, `r n_aw` were written or co-written by an actor-writer and the other `r n_other` were written by other writers. To flag the actor-writer episodes, `str_split()` breaks each writing credit into separate names, and `map_lgl()` goes through the episodes one at a time and checks whether any of those names is on the actor-writer list. I match full names exactly, so a different writer with the same last name, Warren Lieberstein, is not counted.
+This leaves `r nrow(episodes)` episodes. Of these, `r episodes |> filter(actor_writer) |> nrow()` were written or co-written by an actor-writer and the other `r episodes |> filter(!actor_writer) |> nrow()` were written by other writers.
 
-Data source: I got the data from the schrute R package by Brad Lindblad (<https://bradlindblad.github.io/schrute/>), installed from CRAN. The idea for the use of this dataset came from TidyTuesday, as the same data was featured in TidyTuesday on March 17, 2020 (<https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17>). As for where the information originally comes from: the transcripts were typed up by fans on the Forever Dreaming transcripts site (<https://transcripts.foreverdreaming.org>), which the package author scraped. The writer credits come from a table of each episode's credited writers and directors that the package author added, and the IMDb ratings are averages of votes by IMDb users, which TidyTuesday collected from data.world in 2020 and the package joined onto the transcripts.
+## A first look at the data
 
-## A first look at the original data
+To compare the two groups, I first summarize each group's ratings in @tbl-summary and then plot every episode in @fig-original.
 
 ```{r}
-#| label: summary-table
+#| label: tbl-summary
+#| tbl-cap: "IMDb ratings of The Office episodes, by type of writer"
 
 group_summary <- episodes |>
   group_by(writer_type) |>
@@ -114,24 +112,19 @@ group_summary <- episodes |>
 # single numbers used in the text
 mean_aw <- group_summary |> filter(writer_type == "Actor-writer") |> pull(mean_rating)
 mean_other <- group_summary |> filter(writer_type == "Other writers") |> pull(mean_rating)
-min_aw <- group_summary |> filter(writer_type == "Actor-writer") |> pull(lowest)
-min_other <- group_summary |> filter(writer_type == "Other writers") |> pull(lowest)
 sd_all <- episodes |> summarize(sd_rating = sd(imdb_rating)) |> pull(sd_rating)
-
-# actor-writer mean minus other writers' mean
-obs_diff <- mean_aw - mean_other
 
 kable(
   group_summary,
   digits = 2,
   col.names = c("Episode written by", "Episodes", "Mean rating",
-                "Median rating", "SD", "Lowest", "Highest"),
-  caption = "IMDb ratings of The Office episodes, by type of writer"
+                "Median rating", "SD", "Lowest", "Highest")
 )
 ```
 
 ```{r}
 #| label: fig-original
+#| fig-cap: "IMDb ratings of episodes written by actor-writers and by other writers. Each dot is one episode, each box shows the middle half of a group's ratings, and the black diamond marks each group's mean."
 #| fig-alt: "Box plots with jittered points comparing IMDb ratings of episodes written by actor-writers and episodes written by other writers. The actor-writer group sits higher."
 #| fig-height: 5
 #| fig-width: 7
@@ -156,16 +149,17 @@ ggplot(episodes, aes(x = writer_type, y = imdb_rating, color = writer_type)) +
   theme_minimal(base_size = 12)
 ```
 
-The table gives summary statistics for each group, and the plot shows every episode behind them. Each dot is one episode, and the box shows the middle half of each group's ratings. The black diamonds mark the group means: `r round(mean_aw, 2)` for actor-writer episodes and `r round(mean_other, 2)` for episodes by other writers, a gap of `r round(obs_diff, 2)` points. The whole actor-writer box sits a little higher, and the spread is narrower: their lowest-rated episode scores `r min_aw`, while episodes by other writers go as low as `r min_other`. None of the ten lowest-rated episodes of the series were written by an actor-writer.
+The black diamonds mark the group means: `r round(mean_aw, 2)` for actor-writer episodes and `r round(mean_other, 2)` for episodes by other writers, a gap of `r round(mean_aw - mean_other, 2)` points. The whole actor-writer box sits a little higher, and the spread is narrower: their lowest-rated episode scores `r group_summary |> filter(writer_type == "Actor-writer") |> pull(lowest)`, while episodes by other writers go as low as `r group_summary |> filter(writer_type == "Other writers") |> pull(lowest)`. None of the ten lowest-rated episodes of the series were written by an actor-writer.
 
-A gap of `r round(obs_diff, 2)` might sound small, but most episodes of this show are rated between about 7.5 and 9 (we have to keep in mind that this is an extremely popular TV show), so it is a bit more than half of a standard deviation of the ratings (`r round(obs_diff / sd_all, 2)` SD). The question for the simulation is whether a gap this big could easily happen by chance.
+Because these are all of the show's episodes, not a sample, this gap is not an estimate of something unknown: actor-writer episodes simply do have a higher mean IMDb rating than other episodes. A gap of `r round(mean_aw - mean_other, 2)` might sound small, but most episodes of this show are rated between about 7.5 and 9 (we have to keep in mind that this is an extremely popular TV show), so it is a bit more than half of a standard deviation of the ratings (`r round((mean_aw - mean_other) / sd_all, 2)` SD). The rest of this page asks whether a gap this big is larger than what random assignment of the actor-writer label would produce.
 
-## Is it just the seasons?
+## Does the season matter?
 
-In [my earlier page on The Office](theoffice.qmd) I found that the show was rated lower in its last seasons. That matters here, because the actor-writers did not write evenly across the show's run.
+In [my earlier page on The Office](theoffice.qmd) I found that the show was rated lower in its last seasons. That matters here, because the actor-writers did not write evenly across the show's run. To check, @fig-seasons shows each group's mean rating in every season, with the size of each point showing how many episodes the group has in that season.
 
 ```{r}
 #| label: fig-seasons
+#| fig-cap: "Mean IMDb rating of each season's episodes, split by type of writer. Point size shows the number of episodes in each group and season."
 #| fig-alt: "Line chart of mean IMDb rating by season for actor-writer episodes and other episodes, with point size showing the number of episodes. Actor-writer points shrink in later seasons."
 #| fig-height: 5
 #| fig-width: 8
@@ -193,48 +187,65 @@ ggplot(season_means, aes(x = season, y = mean_rating, color = writer_type)) +
   theme(legend.position = "bottom", legend.box = "vertical")
 ```
 
-Each point is the mean rating of one group in one season, and bigger points mean more episodes. Two things stand out. First, the orange points get smaller over time: actor-writers wrote `r s2_aw` of the `r s2_total` episodes in Season 2 but only `r s9_aw` of the `r s9_total` in Season 9. Second, both lines are at their lowest in Seasons 8 and 9. So part of the overall gap could just be timing, as the actor-writers wrote more of the strong early seasons and fewer of the weaker late ones.
+Each point is the mean rating of one group in one season, and bigger points mean more episodes. Two things stand out. First, the orange points get smaller over time: actor-writers wrote `r aw_by_season |> filter(season == 2) |> pull(aw)` of the `r aw_by_season |> filter(season == 2) |> pull(total)` episodes in Season 2 but only `r aw_by_season |> filter(season == 9) |> pull(aw)` of the `r aw_by_season |> filter(season == 9) |> pull(total)` in Season 9. Second, both lines are at their lowest in Seasons 8 and 9. So the overall gap mixes two things: differences between the groups within the same season, and the fact that actor-writer episodes are concentrated in the higher-rated early seasons.
 
-Nonetheless, the season-by-season comparison shows that timing is not the whole story. In the first four seasons the two groups are within 0.2 points of each other, but from Season 5 to Season 8 the actor-writer episodes are rated between about 0.1 and 0.5 points higher than other episodes from the same season (Season 9 has only one actor-writer episode, so that point says very little). To separate the writer from the timing, I run the test two ways.
+Within seasons, the picture is mixed. In the first four seasons the two groups are within 0.2 points of each other, and from Season 5 to Season 8 the actor-writer episodes are rated between about 0.1 and 0.5 points higher than other episodes from the same season. In Season 9, the only actor-writer episode is rated about half a point lower than the other Season 9 episodes. To look at the writer label with and without the season in the picture, I run the test two ways.
 
 ## The simulation
 
-The hypotheses are:
+Since I have every episode, I am not using a sample to learn about a larger population. Instead, I think of each episode's rating as the outcome of a random process that involves many things, such as the storyline, how well the acting went, and who wrote the script. The test asks whether the writer part of that process is associated with higher ratings. The hypotheses are:
 
-- Null hypothesis: whether an actor-writer wrote an episode has nothing to do with its IMDb rating. Any gap between the two groups comes from which episodes happened to land in which group.
-- Alternative hypothesis: episodes written by actor-writers have a higher mean IMDb rating than episodes written by other writers.
+- Null hypothesis: in the process that produces an episode's IMDb rating, being written by an actor-writer is not associated with the rating. Any gap between the two groups comes from which episodes happened to get the actor-writer label.
+- Alternative hypothesis: being written by an actor-writer is associated with a higher IMDb rating.
 
-The test statistic is the mean rating of actor-writer episodes minus the mean rating of other episodes. In the real data it is `r round(obs_diff, 3)`. I use a one-sided test because the research question asks whether actor-writer episodes are rated higher.
+I use a different test statistic for each version of the test:
 
-The logic of a permutation test is this: if the null hypothesis is true, the "actor-writer" label is just a tag that could have been attached to any `r n_aw` of the episodes. So I keep every episode's rating exactly as it is, shuffle the labels, and recompute the gap. Doing that thousands of times shows the range of gaps we would see if nothing were going on.
+- Across all episodes: the mean rating of actor-writer episodes minus the mean rating of other episodes.
+- Within seasons: for each season, the mean rating of its actor-writer episodes minus the mean rating of its other episodes, averaged over the nine seasons. Every episode is only compared with episodes from its own season, so the season an episode aired in can't create a gap.
+
+I use one-sided tests because the research question asks whether actor-writer episodes are rated higher.
+
+The logic of a permutation test is this: if the null hypothesis is true, the "actor-writer" label is just a tag that could have been attached to any `r episodes |> filter(actor_writer) |> nrow()` of the episodes. So I keep every episode's rating exactly as it is, shuffle the labels, and recompute the test statistic. Doing that thousands of times shows the range of values we would see if the label had nothing to do with the rating.
 
 ```{r}
-#| label: perm-function
+#| label: perm-functions
 
-# One shuffle: randomly reassign the actor-writer labels, then return the new
-# difference in mean rating (actor-writer minus other writers).
+# Difference in mean rating: actor-writer episodes minus other episodes.
+# If the data are grouped by season, the difference is found within each
+# season and then averaged over the seasons.
+rating_gap <- function(data) {
+  data |>
+    group_by(actor_writer, .add = TRUE) |>
+    summarize(mean_rating = mean(imdb_rating), .groups = "drop_last") |>
+    # the rows are FALSE then TRUE, so diff() gives actor-writer minus other writers
+    summarize(gap = diff(mean_rating), .groups = "drop") |>
+    summarize(gap = mean(gap)) |>
+    pull(gap)
+}
+
+# One shuffle: randomly reassign the actor-writer labels (only within each
+# season if within_season = TRUE), then return the gap for the shuffled labels.
 # rep is only a counter so that the function can be used inside map_dbl().
-perm_diff <- function(rep, data, within_season = FALSE) {
+perm_gap <- function(rep, data, within_season = FALSE) {
   if (within_season) {
     data <- group_by(data, season)
   }
   data |>
     mutate(actor_writer = sample(actor_writer)) |>
-    ungroup() |>
-    group_by(actor_writer) |>
-    summarize(mean_rating = mean(imdb_rating)) |>
-    # the rows are FALSE then TRUE, so diff() gives actor-writer minus other writers
-    summarize(diff = diff(mean_rating)) |>
-    pull(diff)
+    rating_gap()
 }
+
+# the test statistics for the real data
+obs_gap <- rating_gap(episodes)
+obs_within <- episodes |> group_by(season) |> rating_gap()
 ```
 
-What the function does: `perm_diff()` performs one shuffle. It takes the episode data, uses `sample()` to randomly reorder the `actor_writer` column, so that `r n_aw` randomly chosen episodes get labeled as actor-writer episodes. Then `group_by()` and `summarize()` find the mean rating of each shuffled group, and `pull()` returns the difference between them. Its first argument, `rep`, is not used inside the function. Instead, it is only there so I can hand the function the numbers 1 to 5,000 with `map_dbl()`.
+What the functions do: `rating_gap()` computes the test statistic. It uses `group_by()` and `summarize()` to find the mean rating of each group, and `diff()` to subtract the other writers' mean from the actor-writers' mean. If the data are already grouped by season, `.add = TRUE` adds the actor-writer grouping on top of the season grouping, so the gap is found within every season and the last `summarize()` averages the nine gaps. If the data are not grouped, there is only one gap, and averaging leaves it unchanged. On the real data, the overall gap is `r round(obs_gap, 3)` and the average within-season gap is `r round(obs_within, 3)`.
 
-The `within_season` argument controls which kind of shuffle happens:
+`perm_gap()` performs one shuffle. It uses `sample()` to randomly reorder the `actor_writer` column and then hands the shuffled data to `rating_gap()`. Its first argument, `rep`, is not used inside the function. Instead, it is only there so I can hand the function the numbers 1 to 5,000 with `map_dbl()`. The `within_season` argument controls which kind of shuffle happens:
 
-- With `within_season = FALSE` (the default), the labels are shuffled across all `r nrow(episodes)` episodes. This simulates a world where the writer has nothing to do with the rating.
-- With `within_season = TRUE`, the data is grouped by season first, so labels only move between episodes from the same season. Every season keeps its real number of actor-writer episodes (for example, `r s2_aw` in Season 2 and `r s9_aw` in Season 9). This simulates a world where the writer has nothing to do with the rating within a season, but the actor-writers still wrote mostly in the early seasons. That gives a fairer comparison, because it builds the timing effect into the null distribution.
+- With `within_season = FALSE` (the default), the labels are shuffled across all `r nrow(episodes)` episodes, and the function returns the overall gap. This simulates a world where the writer has nothing to do with the rating.
+- With `within_season = TRUE`, the data are grouped by season first, so labels only move between episodes from the same season, and the function returns the average within-season gap. Every season keeps its real number of actor-writer episodes (for example, `r aw_by_season |> filter(season == 2) |> pull(aw)` in Season 2 and `r aw_by_season |> filter(season == 9) |> pull(aw)` in Season 9). This simulates a world where, within each season, the writer has nothing to do with the rating.
 
 ```{r}
 #| label: run-sim
@@ -242,34 +253,48 @@ The `within_season` argument controls which kind of shuffle happens:
 set.seed(47)
 reps <- 5000
 
-# map_dbl() calls perm_diff() once for each number in 1:reps
+across_label <- "Shuffled across all episodes (overall gap)"
+within_label <- "Shuffled within each season (average within-season gap)"
+shuffle_types <- c(across_label, within_label)
+
+# map_dbl() calls perm_gap() once for each number in 1:reps
 # and collects the shuffled gaps into one numeric vector
 null_dist <- tibble(
-  shuffle = rep(c("Shuffled across all episodes", "Shuffled within each season"),
-                each = reps),
-  diff = c(
-    map_dbl(1:reps, perm_diff, data = episodes),
-    map_dbl(1:reps, perm_diff, data = episodes, within_season = TRUE)
+  shuffle = rep(shuffle_types, each = reps),
+  gap = c(
+    map_dbl(1:reps, perm_gap, data = episodes),
+    map_dbl(1:reps, perm_gap, data = episodes, within_season = TRUE)
   )
 )
 
+observed <- tibble(
+  shuffle = shuffle_types,
+  observed = c(obs_gap, obs_within)
+)
+
 results <- null_dist |>
+  left_join(observed, by = "shuffle") |>
   group_by(shuffle) |>
   summarize(
-    null_mean = mean(diff),
-    # rounding makes exact ties with the real gap count, despite tiny computer rounding errors
-    as_big = sum(round(diff, 6) >= round(obs_diff, 6)),
+    observed = first(observed),
+    null_mean = mean(gap),
+    # rounding makes exact ties with the real value count, despite tiny computer rounding errors
+    as_big = sum(round(gap, 6) >= round(observed, 6)),
     p_value = as_big / reps
   )
 
 # single numbers used in the text
-big_all <- results |> filter(shuffle == "Shuffled across all episodes") |> pull(as_big)
-p_all <- results |> filter(shuffle == "Shuffled across all episodes") |> pull(p_value)
-null_mean_season <- results |> filter(shuffle == "Shuffled within each season") |> pull(null_mean)
-big_season <- results |> filter(shuffle == "Shuffled within each season") |> pull(as_big)
-p_season <- results |> filter(shuffle == "Shuffled within each season") |> pull(p_value)
+big_all <- results |> filter(shuffle == across_label) |> pull(as_big)
+p_all <- results |> filter(shuffle == across_label) |> pull(p_value)
+big_within <- results |> filter(shuffle == within_label) |> pull(as_big)
+p_within <- results |> filter(shuffle == within_label) |> pull(p_value)
 
-# report "less than 1/reps" if no shuffle reached the real gap
+# middle 95% of the within-season shuffles
+within_range <- null_dist |>
+  filter(shuffle == within_label) |>
+  summarize(low = quantile(gap, 0.025), high = quantile(gap, 0.975))
+
+# report "less than 1/reps" if no shuffle reached the real value
 format_p <- function(p) {
   if (p == 0) {
     str_c("less than ", format(1 / reps, scientific = FALSE))
@@ -284,29 +309,31 @@ count_words <- function(n) {
 }
 ```
 
-Why I map the function: one shuffle by itself tells us almost nothing, because it is just one random gap. To see the whole null distribution I need thousands of shuffles. `map_dbl(1:reps, perm_diff, data = episodes)` calls `perm_diff()` once for each number from 1 to 5,000 and returns all 5,000 gaps as a numeric vector, with each value being one draw from the null distribution. I do this twice, once for each kind of shuffle, and stack the results into one data frame so I can plot them side by side.
+Why I map the function: one shuffle by itself tells us almost nothing, because it is just one random gap. To see the whole null distribution I need thousands of shuffles. `map_dbl(1:reps, perm_gap, data = episodes)` calls `perm_gap()` once for each number from 1 to 5,000 and returns all 5,000 gaps as a numeric vector, with each value being one draw from the null distribution. I do this twice, once for each kind of shuffle, and stack the results into one data frame so I can plot them side by side.
 
 ## Results
 
+@fig-null shows the 5,000 shuffled values of each test statistic, and @tbl-results summarizes them.
+
 ```{r}
 #| label: fig-null
-#| fig-alt: "Two histograms of 5,000 shuffled differences in mean IMDb rating, one for shuffling across all episodes and one for shuffling within each season, with a dashed line at the real difference far in the right tail of both."
+#| fig-cap: "Null distributions from 5,000 shuffles of the actor-writer labels. Top: labels shuffled across all episodes, using the overall gap. Bottom: labels shuffled within each season, using the average within-season gap. The dashed line marks the value in the real data."
+#| fig-alt: "Two histograms of 5,000 shuffled gaps in mean IMDb rating. In the top panel, shuffled across all episodes, the dashed line at the real gap is far in the right tail. In the bottom panel, shuffled within each season, the dashed line at the real average within-season gap is inside the distribution, to the right of center."
 #| fig-height: 6
 #| fig-width: 8
 
-ggplot(null_dist, aes(x = diff)) +
+ggplot(null_dist, aes(x = gap)) +
   geom_histogram(binwidth = 0.02, fill = "grey70", color = "white") +
-  geom_vline(xintercept = obs_diff, color = "#D55E00",
-             linewidth = 1, linetype = "dashed") +
-  annotate("text", x = obs_diff, y = Inf, label = "Real gap",
-           color = "#D55E00", hjust = 1.1, vjust = 1.5) +
+  geom_vline(data = observed, aes(xintercept = observed),
+             color = "#D55E00", linewidth = 1, linetype = "dashed") +
+  geom_text(data = observed, aes(x = observed, y = Inf, label = "Real value"),
+            color = "#D55E00", hjust = 1.1, vjust = 1.5) +
   facet_wrap(~ shuffle, ncol = 1) +
   labs(
-    title = "The real gap is bigger than almost every shuffled gap",
-    subtitle = str_c("Gaps from ", scales::comma(reps),
-                     " random shuffles of the actor-writer labels; the dashed line is the real gap (",
-                     round(obs_diff, 2), ")"),
-    x = "Difference in mean IMDb rating (actor-writer minus other writers)",
+    title = "Shuffled gaps compared with the real gap",
+    subtitle = str_c(scales::comma(reps),
+                     " random shuffles of the actor-writer labels for each version of the test"),
+    x = "Gap in mean IMDb rating (actor-writer minus other writers)",
     y = "Number of shuffles",
     caption = "Data: schrute R package"
   ) +
@@ -314,38 +341,40 @@ ggplot(null_dist, aes(x = diff)) +
 ```
 
 ```{r}
-#| label: results-table
+#| label: tbl-results
+#| tbl-cap: "Results of 5,000 shuffles of each type"
 
 results |>
   mutate(p_value = map_chr(p_value, format_p)) |>
   kable(
     digits = 3,
-    col.names = c("Type of shuffle", "Mean of shuffled gaps",
-                  "Shuffles at least as big as the real gap", "p-value"),
-    caption = str_c("Results of ", scales::comma(reps), " shuffles of each type")
+    col.names = c("Type of shuffle (test statistic)", "Real value", "Mean of shuffled values",
+                  "Shuffles at least as big as the real value", "p-value")
   )
 ```
 
-Each histogram shows the 5,000 gaps from one kind of shuffle, and the dashed orange line marks the real gap of `r round(obs_diff, 2)`. The table lists, for each kind of shuffle, the average shuffled gap, how many shuffles produced a gap at least as big as the real one, and the resulting p-value.
+Each histogram shows the 5,000 values from one kind of shuffle, and the dashed orange line marks the real value. The table lists, for each kind of shuffle, the real value, the average shuffled value, how many shuffles produced a value at least as big as the real one, and the resulting p-value.
 
-The top panel shuffles the labels across all episodes. It is centered at 0, which is what we expect: when the labels are random, neither group has an advantage. The shuffled gaps almost all stay between -0.2 and 0.2, and `r count_words(big_all)` of the 5,000 were at least as large as the real gap, so the p-value is `r format_p(p_all)`.
+The top panel shuffles the labels across all episodes. It is centered at 0, which is what we expect: when the labels are random, neither group has an advantage. The shuffled gaps almost all stay between -0.2 and 0.2, and `r count_words(big_all)` of the 5,000 were at least as large as the real gap of `r round(obs_gap, 2)`, so the p-value is `r format_p(p_all)`.
 
-The bottom panel shuffles only within each season, and it is centered at about `r round(null_mean_season, 2)` instead of 0. That is the gap we would expect from timing alone: because the actor-writers wrote more of the higher-rated early seasons, their episodes would average about `r round(null_mean_season, 2)` points higher even if, within each season, the label meant nothing. The real gap is about twice that size, and `r count_words(big_season)` of the 5,000 within-season shuffles reached it, so the p-value is `r format_p(p_season)`.
+The bottom panel shuffles the labels only within each season and uses the average within-season gap. Because every episode is compared only with episodes from its own season, this distribution is also centered at 0. The real average within-season gap is `r round(obs_within, 2)` points, much smaller than the overall gap of `r round(obs_gap, 2)`, and the middle 95% of the within-season shuffles fall between `r within_range |> pull(low) |> round(2)` and `r within_range |> pull(high) |> round(2)`. `r big_within` of the 5,000 shuffles (`r scales::percent(p_within, accuracy = 1)`) gave an average gap at least as large as the real one, so the p-value is `r format_p(p_within)`. Part of the reason the average is small is Season 9: its only actor-writer episode was rated about half a point below the other Season 9 episodes, and in this average Season 9 counts as much as Season 2, where actor-writers wrote `r aw_by_season |> filter(season == 2) |> pull(aw)` episodes.
 
 ## Conclusion
 
-Both p-values are well below 0.05, so I reject the null hypothesis. Episodes of The Office written by an actor-writer have a higher mean IMDb rating than episodes written by other writers, and the gap is too large to be explained by chance alone, even after accounting for the season each episode aired in. About half of the raw gap of `r round(obs_diff, 2)` points can be explained by timing, but the rest remains when episodes are only compared with other episodes from the same season.
+Across all `r nrow(episodes)` episodes, actor-writer episodes have a higher mean IMDb rating than other episodes, by `r round(obs_gap, 2)` points. Since these are all of the episodes, that is simply a fact about the show. The first permutation test shows that a gap this large almost never appears when the actor-writer label is assigned at random across all episodes (p-value `r format_p(p_all)`), so I reject the null hypothesis for that version of the test.
 
-It is important to be clear about what this result applies to. These `r nrow(episodes)` episodes are every episode of the show, not a random sample, so the test is not about some larger set of episodes. Instead, it asks whether the link between writer and rating is stronger than random assignment of writers to episodes would produce. The ratings themselves come from IMDb users who chose to rate the episodes, who are probably bigger fans than the average viewer, and the ratings are a snapshot from around 2020. So the conclusion describes how IMDb users rated The Office, not how all viewers felt about it, and it does not tell us anything about actor-writers on other shows.
+The within-season version is more cautious. When each episode is compared only with episodes from the same season, the average gap shrinks to `r round(obs_within, 2)` points, and a gap at least that large came up in about `r scales::percent(p_within, accuracy = 1)` of the shuffles. Since that p-value is above 0.05, I do not reject the null hypothesis for this version: within a season, the data are consistent with the writer label having no association with the rating. Much of the overall gap goes along with the season an episode aired in, since the actor-writers wrote more of the episodes in the early, higher-rated seasons.
 
-The result also does not show that being in the cast made someone a better writer. The writers were not randomly assigned to episodes. Four of the five actor-writers had writing credits starting in the first season, so by the later seasons they were some of the most experienced writers on the show, and they may have been given the episodes that were expected to be big ones, such as the wedding episode "Niagara" or the Season 2 finale "Casino Night." Experience or episode assignment could explain the gap just as well as acting experience.
+It is important to be clear about what these results apply to. These `r nrow(episodes)` episodes are every episode of the show, not a random sample, so the tests are not about some larger set of episodes. Instead, they ask whether the link between writer and rating is stronger than random assignment of the actor-writer label would produce, treating each rating as the outcome of a random process. The ratings themselves come from IMDb users who chose to rate the episodes, who are probably bigger fans than the average viewer, and the ratings are a snapshot from around 2020. So the conclusions describe how IMDb users rated The Office, not how all viewers felt about it, and they do not tell us anything about actor-writers on other shows.
+
+None of this shows that being in the cast made someone a better writer, or that any other single thing caused the gap. The writers were not randomly assigned to episodes, and the actor-writers differ from the other writers in several ways besides being in the cast. Besides writing more of the early episodes, four of the five actor-writers had writing credits from the first season on, so they were among the show's most experienced writers, and they may have been given episodes that were expected to be big ones, such as the wedding episode "Niagara" or the Season 2 finale "Casino Night." Season, experience, and episode assignment are all tied up with who wrote an episode, and this analysis can't separate them.
 
 ## What I did
 
-I combined the dialogue-level schrute data into one row per episode and used `str_split()` with `map_lgl()` to flag the `r n_aw` episodes written by Mindy Kaling, B.J. Novak, Paul Lieberstein, Michael Schur, or Steve Carell. I wrote a function, `perm_diff()`, that shuffles the actor-writer labels and returns the new gap in mean IMDb rating, and I used `map_dbl()` to run it 5,000 times across all episodes and 5,000 times within seasons. The real gap of `r round(obs_diff, 2)` points was larger than nearly every shuffled gap in both versions, so I concluded that actor-writer episodes were rated higher than chance would explain. Part of that gap is due to when the actor-writers wrote, and the rest could reflect experience or which episodes they were assigned, not only their acting.
+I combined the dialogue-level schrute data into one row per episode and used `str_split()` with `map_lgl()` to flag the `r episodes |> filter(actor_writer) |> nrow()` episodes written by Mindy Kaling, B.J. Novak, Paul Lieberstein, Michael Schur, or Steve Carell. I wrote a function, `rating_gap()`, that computes either the overall gap in mean IMDb rating or the average gap within seasons, and a function, `perm_gap()`, that shuffles the actor-writer labels and returns the new gap. I used `map_dbl()` to run it 5,000 times across all episodes and 5,000 times within seasons. Across all episodes, the real gap of `r round(obs_gap, 2)` points was larger than nearly every shuffled gap. Within seasons, the average gap of `r round(obs_within, 2)` points was within the range that random shuffles produce. So actor-writer episodes are rated higher overall, but much of that difference goes along with when the episodes aired, and the rest could also go along with experience or which episodes the actor-writers were assigned.
 
 ## Sources
 
-- Lindblad, B. schrute: The Entire Transcript from the Office in Tidy Format. R package. <https://bradlindblad.github.io/schrute/>
-- TidyTuesday, "The Office - Words and Numbers," March 17, 2020. <https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17>
+- Lindblad, B. (n.d.). schrute: The Entire Transcript from the Office in Tidy Format. R package. <https://bradlindblad.github.io/schrute/>
+- TidyTuesday. (2020, March 17). The Office - Words and Numbers. <https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17>
 - Original sources: fan transcripts from Forever Dreaming (<https://transcripts.foreverdreaming.org>) and IMDb user ratings collected through data.world.

@@ -2,7 +2,7 @@
 title: "The Office"
 description: |
   Who carries the show, how Michael's exit lines up with the ratings, and what the stage directions reveal, using every line of The Office.
-author: Nelson Hernandez Ubeda
+author: Nelson Hernandez
 date: October 14, 2026
 format:
   html:
@@ -27,7 +27,7 @@ In this project I use string functions and regular expressions to answer three q
 ```{r}
 #| label: load-data
 
-# install.packages("schrute") 
+# install.packages("schrute")
 
 library(tidyverse)
 library(schrute)
@@ -36,11 +36,11 @@ library(knitr)
 office <- schrute::theoffice
 ```
 
-Each row is one line of dialogue. The columns I use are `season`, `episode`, `episode_name`, `character` (who says the line), `text` (the line itself), `text_w_direction` (the line with the script's stage directions in square brackets, such as "[laughs]"), and `imdb_rating` (the episode's IMDb rating). The data has `r scales::comma(nrow(office))` lines across `r n_distinct(office$season)` seasons.
+The data come from the schrute R package by Brad Lindblad, listed under Data source at the bottom of this page. Each row is one line of dialogue. The columns I use are `season`, `episode`, `episode_name`, `character` (who says the line), `text` (the line itself), `text_w_direction` (the line with the script's stage directions in square brackets, such as "[laughs]"), and `imdb_rating` (the episode's IMDb rating). The data has `r office |> nrow() |> scales::comma()` lines across `r office |> distinct(season) |> nrow()` seasons.
 
 ### Cleaning the character names
 
-The transcripts were typed by fans, so character names contain typos. Michael alone is misspelled ten different ways ("Micheal," "Michel," "Micahel," and so on), and some names have stray quotation marks, periods, or capital letters. I clean the names in three steps: `str_trim()` removes extra spaces, `str_remove_all()` with the regular expression `[".]` deletes quotation marks and periods, and `str_to_title()` fixes capitalization ("MIchael" becomes "Michael"). Then `fct_recode()` maps the remaining misspellings to the correct name. About 120 lines are spoken by several characters at once (such as "Jim and Pam"); I leave those as their own speaker.
+The transcripts were typed by fans, so character names contain typos. Michael alone is misspelled nine different ways ("Micheal," "Michel," "Micahel," and so on), and some names have stray quotation marks, periods, or capital letters. I first clean the names in three steps: `str_trim()` removes extra spaces, `str_remove_all()` with the regular expression `[".]` deletes quotation marks and periods, and `str_to_title()` fixes capitalization ("MIchael" becomes "Michael"). About 120 lines are spoken by several characters at once (such as "Jim and Pam"); I leave those as their own speaker.
 
 ```{r}
 #| label: clean-names
@@ -50,14 +50,48 @@ office <- office |>
     who = character |>
       str_trim() |>
       str_remove_all("[\".]") |>
-      str_to_title(),
+      str_to_title()
+  )
+```
+
+To find the misspellings, I compare every rarely used speaker name (fewer than 50 lines) with the names of the main characters. The function `adist()` counts the fewest letters you need to add, delete, or change to turn one name into another, so a typo like "Micheal" is only two changes away from "Michael." I only check the characters among the 12 with the most lines whose names have at least six letters (Michael, Dwight, Angela, Darryl, and Phyllis), because short names like Jim and Pam are within two letters of many other real names, such as Jan and Tom. @tbl-typos lists every name that is within two changes of a main character.
+
+```{r}
+#| label: tbl-typos
+#| tbl-cap: "Speaker names with fewer than 50 lines that are within two letter changes of a main character's name"
+
+# main characters with long names, among the 12 with the most lines
+main_names <- office |>
+  count(who, sort = TRUE) |>
+  slice_head(n = 12) |>
+  filter(str_length(who) >= 6) |>
+  pull(who)
+
+# pair every rare name with every main name and count the letter changes
+office |>
+  count(who, name = "lines") |>
+  filter(lines < 50) |>
+  cross_join(tibble(main_name = main_names)) |>
+  mutate(changes = map2_dbl(who, main_name, \(x, y) drop(adist(x, y)))) |>
+  filter(changes <= 2) |>
+  arrange(main_name, changes) |>
+  kable(col.names = c("Name in the transcript", "Lines", "Close to", "Letter changes"))
+```
+
+I then read the lines spoken under each of these names. Harry, Carrol, and Phillip are different characters, so I leave them alone. The rest are typos. For example, "Angels" says "Okay. Okay." in the middle of a conversation between Michael and Angela. `fct_recode()` maps each typo to the correct name.
+
+```{r}
+#| label: recode-names
+
+office <- office |>
+  mutate(
     who = fct_recode(
       who,
       "Michael" = "Micheal", "Michael" = "Michel", "Michael" = "Micahel",
       "Michael" = "Michae", "Michael" = "M Ichael", "Michael" = "Micael",
       "Michael" = "Michal", "Michael" = "Miichael", "Michael" = "Mihael",
       "Dwight" = "Dight",
-      "Angela" = "Anglea",
+      "Angela" = "Anglea", "Angela" = "Angel", "Angela" = "Angels",
       "Darryl" = "Daryl", "Darryl" = "Darrly", "Darryl" = "Darry",
       "Phyllis" = "Phylis", "Phyllis" = "Phyliss"
     )
@@ -66,7 +100,7 @@ office <- office |>
 
 ## 1. Who carries the show?
 
-To see how the dialogue is shared, I keep the five characters with the most lines and lump everyone else together with `fct_lump_n()`. Then I calculate each character's share of the lines in every season.
+To see how the dialogue is shared, I keep the five characters with the most lines and lump everyone else together with `fct_lump_n()`. Then I calculate each character's share of the lines in every season and plot those shares over the nine seasons in @fig-season-share.
 
 ```{r}
 #| label: season-share
@@ -80,17 +114,23 @@ season_share <- office |>
   ungroup() |>
   mutate(who_top = fct_reorder2(who_top, season, share))   # legend order matches line ends
 
+# Michael's lowest and highest share in seasons 1 to 6
 michael_s1_s6 <- season_share |>
   filter(who_top == "Michael", season <= 6) |>
-  pull(share) |>
-  range()
+  summarize(low = min(share), high = max(share))
 
-others_first <- season_share$share[season_share$who_top == "Everyone else" & season_share$season == 1]
-others_last <- season_share$share[season_share$who_top == "Everyone else" & season_share$season == 9]
+others_first <- season_share |>
+  filter(who_top == "Everyone else", season == 1) |>
+  pull(share)
+
+others_last <- season_share |>
+  filter(who_top == "Everyone else", season == 9) |>
+  pull(share)
 ```
 
 ```{r}
 #| label: fig-season-share
+#| fig-cap: "Share of each season's lines spoken by the five characters with the most lines, and by everyone else combined."
 #| fig-alt: "Line chart of each season's share of lines spoken by Michael, Dwight, Jim, Pam, Andy, and everyone else, seasons 1 to 9."
 #| fig-height: 5
 #| fig-width: 8
@@ -122,13 +162,13 @@ ggplot(season_share, aes(x = season, y = share, color = who_top)) +
   theme(legend.position = "bottom")
 ```
 
-Each line shows one character's share of all lines spoken in a season. For the first six seasons Michael speaks between `r scales::percent(michael_s1_s6[1], accuracy = 1)` and `r scales::percent(michael_s1_s6[2], accuracy = 1)` of all lines, about twice as many as anyone else. His share falls in Season 7, the season he leaves, and drops to zero in Season 8 (he only returns for a couple of lines in the series finale).
+Each line shows one character's share of all lines spoken in a season. For the first six seasons Michael speaks between `r michael_s1_s6 |> pull(low) |> scales::percent(accuracy = 1)` and `r michael_s1_s6 |> pull(high) |> scales::percent(accuracy = 1)` of all lines, about twice as many as anyone else. His share falls in Season 7, the season he leaves, and drops to zero in Season 8 (he only returns for a couple of lines in the series finale).
 
 Nobody takes over his role. Andy, who joins in Season 3, gets his biggest share in Season 8 and briefly becomes the top speaker, but he never comes close to Michael's level. Dwight and Jim stay roughly where they were, and Pam's share actually dips. Instead, the gray line shows the dialogue spreading across the ensemble: the share spoken by everyone outside the top five grows from `r scales::percent(others_first, accuracy = 1)` in Season 1 to `r scales::percent(others_last, accuracy = 1)` in Season 9. The later seasons of The Office are much more of an ensemble show.
 
 ## 2. Were episodes better with Michael?
 
-Next I calculate, for every episode, the share of its lines spoken by Michael and compare it with the episode's IMDb rating. Two-part episodes appear as a single episode in this data.
+Next I calculate, for every episode, the share of its lines spoken by Michael, and I compare it with the episode's IMDb rating. Two-part episodes appear as a single episode in this data. @fig-ratings plots the rating of every episode in the order it aired, colored by whether Michael has any lines in it.
 
 ```{r}
 #| label: episodes
@@ -148,28 +188,46 @@ episodes <- office |>
       fct_relevel("Yes")
   )
 
-season_starts <- episodes |>
+# where each season starts and ends in air order
+season_bounds <- episodes |>
   group_by(season) |>
-  summarize(start = min(order))
+  summarize(start = min(order), end = max(order)) |>
+  mutate(
+    middle = (start + end) / 2,     # where the season's label goes
+    boundary = start - 0.5          # line between this season and the one before
+  )
 
 top_episodes <- episodes |>
   slice_max(imdb_rating, n = 1)
 
-rating_with <- mean(episodes$imdb_rating[episodes$michael == "Yes"])
-rating_without <- mean(episodes$imdb_rating[episodes$michael == "No"])
-n_without <- sum(episodes$michael == "No")
+ratings_by_michael <- episodes |>
+  group_by(michael) |>
+  summarize(mean_rating = mean(imdb_rating), n_episodes = n())
 
-michael_episodes <- filter(episodes, michael_share > 0)
-r_within <- cor(michael_episodes$michael_share, michael_episodes$imdb_rating)
+rating_with <- ratings_by_michael |> filter(michael == "Yes") |> pull(mean_rating)
+rating_without <- ratings_by_michael |> filter(michael == "No") |> pull(mean_rating)
+n_without <- ratings_by_michael |> filter(michael == "No") |> pull(n_episodes)
+
+# correlation between Michael's share and the rating, among episodes he is in
+r_within <- episodes |>
+  filter(michael_share > 0) |>
+  summarize(r = cor(michael_share, imdb_rating)) |>
+  pull(r)
 ```
 
 ```{r}
 #| label: fig-ratings
-#| fig-alt: "Scatterplot of IMDb rating for every episode in air order, colored by whether Michael has lines in the episode."
+#| fig-cap: "IMDb rating of every episode in the order it aired, colored by whether Michael has any lines in the episode. Gray vertical lines separate the seasons."
+#| fig-alt: "Scatterplot of IMDb rating for every episode in air order, colored by whether Michael has lines in the episode, with vertical lines between seasons."
 #| fig-height: 5
 #| fig-width: 8
 
 ggplot(episodes, aes(x = order, y = imdb_rating, color = michael)) +
+  geom_vline(
+    data = season_bounds |> filter(season > 1),
+    aes(xintercept = boundary),
+    color = "grey80"
+  ) +
   geom_point(size = 2, alpha = 0.8) +
   geom_text(
     data = top_episodes,
@@ -178,26 +236,30 @@ ggplot(episodes, aes(x = order, y = imdb_rating, color = michael)) +
     vjust = -1, hjust = "inward", size = 3.2
   ) +
   scale_x_continuous(
-    breaks = season_starts$start,
-    labels = str_c("S", season_starts$season)
+    breaks = season_bounds |> pull(middle),
+    labels = str_c("S", season_bounds |> pull(season))
   ) +
   scale_y_continuous(limits = c(6.5, 10)) +
   scale_color_manual(values = c("Yes" = "#D55E00", "No" = "grey55")) +
   labs(
     title = "Episodes without Michael were rated lower on IMDb",
     subtitle = "IMDb rating of every episode in the order it aired",
-    x = "Episode (tick marks show where each season starts)",
+    x = "Season (episodes in the order they aired)",
     y = "IMDb rating (out of 10)",
     color = "Does Michael have lines in the episode?",
     caption = "Data: schrute R package (IMDb ratings)"
   ) +
   theme_minimal(base_size = 12) +
-  theme(legend.position = "bottom")
+  theme(
+    legend.position = "bottom",
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.x = element_blank()
+  )
 ```
 
-Each dot is one episode, placed in the order it aired, with its height showing its IMDb rating. Orange dots are episodes where Michael has at least one line and gray dots are episodes where he has none. The gray dots cluster at the end of the series and sit visibly lower: episodes with Michael average `r round(rating_with, 2)` while the `r n_without` episodes without him average `r round(rating_without, 2)`. Most of the lowest-rated episodes of the show come from Season 8, the first season without him. The two highest-rated episodes (both `r max(episodes$imdb_rating)`) are labeled: "Goodbye, Michael," his farewell, and the series finale, where he makes a brief return.
+Each dot is one episode, placed in the order it aired, with its height showing its IMDb rating. The gray vertical lines separate the seasons, and each season's label sits in the middle of its episodes. Orange dots are episodes where Michael has at least one line and gray dots are episodes where he has none. The gray dots cluster at the end of the series and sit visibly lower: episodes with Michael average `r round(rating_with, 2)` while the `r n_without` episodes without him average `r round(rating_without, 2)`. The first gray dots appear just before Season 8, but they still belong to Season 7: the season continued for `r episodes |> filter(season == 7, michael == "No") |> nrow()` more episodes after Michael's farewell. Most of the lowest-rated episodes of the show come from Season 8, the first full season without him. The two highest-rated episodes (both `r top_episodes |> pull(imdb_rating) |> max()`) are labeled: "Goodbye, Michael," his farewell, and the series finale, where he makes a brief return.
 
-However, among the episodes Michael is in, how much he talks has essentially no relationship with the rating (correlation `r round(r_within, 2)`). Episodes where Michael dominates the dialogue are not rated higher, on average, than episodes where he has a smaller part. So the plot doesn't show that "more Michael is better," but it instead highlights that the show was rated lower after he left, which could also reflect the show getting older and losing other writers and cast members at the same time.
+However, among the episodes Michael is in, how much he talks has essentially no relationship with the rating (correlation `r format(round(r_within, 2), nsmall = 2)`). Episodes where Michael dominates the dialogue are not rated higher, on average, than episodes where he has a smaller part. So the plot doesn't show that "more Michael is better," but it instead highlights that the show was rated lower after he left, which could also reflect the show getting older and losing other writers and cast members at the same time.
 
 ## 3. What the stage directions reveal
 
@@ -211,32 +273,33 @@ First, a quick check on the show's most famous running joke. The regular express
 twss <- office |>
   filter(str_detect(text, regex("that'?s what she said", ignore_case = TRUE)))
 
-twss_michael <- sum(twss$who == "Michael")
+twss_total <- twss |> nrow()
+twss_michael <- twss |> filter(who == "Michael") |> nrow()
 
 twss_peak <- twss |>
   count(season) |>
   slice_max(n, n = 1)
 ```
 
-The phrase shows up in `r nrow(twss)` lines across the whole series, and Michael says it `r twss_michael` of those times (`r scales::percent(twss_michael / nrow(twss), accuracy = 1)`). It peaks in Season `r twss_peak$season`, with `r twss_peak$n` uses.
+The phrase shows up in `r twss_total` lines across the whole series, and Michael says it `r twss_michael` of those times (`r scales::percent(twss_michael / twss_total, accuracy = 1)`). It peaks in Season `r twss_peak |> pull(season)`, with `r twss_peak |> pull(n)` uses.
 
 ### Laughing, singing, sighing, whispering, crying
 
 The `text_w_direction` column keeps the script's stage directions, which describe how a line is delivered: "[laughs]," "[whispering]," "[to Jim]." To pull them out I use a lookbehind and a lookahead together:
 
 - `(?<=\[)` is a lookbehind that requires an opening bracket right before the match,
-- `[^\]]+` matches any characters that are not a closing bracket,
+- `[^]]+` matches one or more characters that are not a closing bracket. A `]` placed right after `[^` can't end the set, because the set would then be empty, so the regex engine reads it as a literal bracket and it doesn't need a backslash,
 - `(?=\])` is a lookahead that requires a closing bracket right after the match.
 
-The result is the text inside each pair of brackets, without the brackets themselves. Then I use five regular expressions to flag the kind of direction. For example, `laugh|chuckl|giggl` catches "laughs," "chuckling," and "giggles," and `\bsing(s|ing)?\b|\bsang\b` catches forms of "sing" without matching words like "singular." For each of the eight characters with the most lines, the table shows how many of their lines carry each kind of direction, per 1,000 lines, so that characters with more lines aren't automatically ranked higher.
+The result is the text inside each pair of brackets, without the brackets themselves. Then I use five regular expressions to flag the kind of direction. For example, `laugh|chuckl|giggl` catches "laughs," "chuckling," and "giggles," and `\bsing(s|ing)?\b|\bsang\b` catches forms of "sing" without matching words like "singular." For each of the eight characters with the most lines, @tbl-directions shows how many of their lines carry each kind of direction, per 1,000 lines, so that characters with more lines aren't automatically ranked higher.
 
 ```{r}
 #| label: directions
 
 directions <- office |>
   mutate(
-    stage = str_extract_all(text_w_direction, "(?<=\\[)[^\\]]+(?=\\])"),   # text inside [ ]
-    stage = map_chr(stage, ~ str_to_lower(str_flatten(.x, " | ")))         # one string per line
+    stage = str_extract_all(text_w_direction, "(?<=\\[)[^]]+(?=\\])"),   # text inside [ ]
+    stage = map_chr(stage, ~ str_to_lower(str_flatten(.x, " | ")))       # one string per line
   )
 
 summarize_directions <- function(df) {
@@ -269,34 +332,37 @@ direction_table <- bind_rows(
   directions |> summarize_directions() |> mutate(who = "All characters")
 )
 
-pct_with_direction <- mean(directions$stage != "")
-andy <- filter(direction_table, who == "Andy")
-everyone <- filter(direction_table, who == "All characters")
+pct_with_direction <- directions |>
+  summarize(pct = mean(stage != "")) |>
+  pull(pct)
+
+andy_singing <- direction_table |> filter(who == "Andy") |> pull(singing)
+everyone_singing <- direction_table |> filter(who == "All characters") |> pull(singing)
 ```
 
 ```{r}
 #| label: tbl-directions
+#| tbl-cap: "Stage directions per 1,000 lines for the eight characters with the most lines"
 
 direction_table |>
   select(who, lines, laughing, singing, sighing, whispering, crying) |>
   kable(
     digits = 1,
     format.args = list(big.mark = ","),
-    col.names = c("Character", "Lines", "Laughing", "Singing", "Sighing", "Whispering", "Crying"),
-    caption = "Stage directions per 1,000 lines for the eight characters with the most lines"
+    col.names = c("Character", "Lines", "Laughing", "Singing", "Sighing", "Whispering", "Crying")
   )
 ```
 
-Only `r scales::percent(pct_with_direction, accuracy = 1)` of lines carry any stage direction, so these rates are small, but a few characters stand out clearly. Andy has a singing direction `r round(andy$singing, 1)` times per 1,000 lines, compared with `r round(everyone$singing, 1)` for the cast as a whole. That matches his character, a former member of Cornell's a cappella group who breaks into song constantly. Erin has the most laughing directions, Angela has by far the most crying directions, and Michael leads the table in sighing. This makes sense with the character's personalities in ways fans can note easily, such as Dwight having the highest whispering rate as the paranoid one of the bunch.
+Only `r scales::percent(pct_with_direction, accuracy = 1)` of lines carry any stage direction, so these rates are small, but a few characters stand out clearly. Andy has a singing direction `r round(andy_singing, 1)` times per 1,000 lines, compared with `r round(everyone_singing, 1)` for the cast as a whole. That matches his character, a former member of Cornell's a cappella group who breaks into song constantly. Erin has the most laughing directions, Angela has by far the most crying directions, and Michael leads the table in sighing. This makes sense with the character's personalities in ways fans can note easily, such as Dwight having the highest whispering rate as the paranoid one of the bunch.
 
 ## What the text tells us
 
-The first two sections tell one story from two angles. Michael speaks about a third of the lines for most of the show, and when he leaves the dialogue spreads out across the ensemble rather than shifting to a new lead. Over the same stretch the episodes' IMDb ratings fall, even though, while he was on the show, episodes with more Michael were not rated higher than episodes with less. The stage directions add character detail that plain dialogue can't: Andy sings, Erin laughs, Angela cries, and Michael, the boss responsible for `r scales::percent(twss_michael / nrow(twss), accuracy = 1)` of the show's "that's what she said" jokes, sighs.
+The first two sections tell one story from two angles. Michael speaks about a third of the lines for most of the show, and when he leaves the dialogue spreads out across the ensemble rather than shifting to a new lead. Over the same stretch the episodes' IMDb ratings fall, even though, while he was on the show, episodes with more Michael were not rated higher than episodes with less. The stage directions add character detail that plain dialogue can't: Andy sings, Erin laughs, Angela cries, and Michael, the boss responsible for `r scales::percent(twss_michael / twss_total, accuracy = 1)` of the show's "that's what she said" jokes, sighs.
 
 However, as someone with vast experience in NLP, I can confirm that there are limits to what this text can show. The transcripts and their stage directions were typed by fans, so different episodes may have been transcribed with different levels of detail, and a regular expression can't tell a sarcastic "[laughs]" from a real one. Likewise, the ratings comparison can't separate Michael's absence from everything else that changed in the last two seasons.
 
 ## Data source
 
-The data comes from the schrute R package by Brad Lindblad, available on CRAN (<https://cran.r-project.org/package=schrute>) and GitHub (<https://github.com/bradlindblad/schrute>). The package contains the full transcript of The Office (US) in tidy format, one row per line.
+Lindblad, B. schrute: The Entire Transcript from the Office in Tidy Format. R package. Available on CRAN (<https://cran.r-project.org/package=schrute>) and GitHub (<https://github.com/bradlindblad/schrute>). The package contains the full transcript of The Office (US) in tidy format, one row per line.
 
 According to the package documentation, the original source of the transcripts is the fan transcription site Forever Dreaming (<https://transcripts.foreverdreaming.org>). The episode ratings and vote counts in the package come from IMDb.

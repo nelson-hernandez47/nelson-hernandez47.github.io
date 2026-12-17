@@ -6,9 +6,9 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
-<meta name="author" content="Nelson Hernandez Ubeda">
+<meta name="author" content="Nelson Hernandez">
 <meta name="dcterms.date" content="2026-09-30">
-<meta name="description" content="How do professional coffee ratings vary by country of origin? An analysis of TidyTuesday data.">
+<meta name="description" content="How do professional coffee ratings vary by country of origin?">
 
 <title>Coffee Ratings – Nelson Hernandez</title>
 <style>
@@ -301,10 +301,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data-viz" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Data Viz</span>
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-projects" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Projects</span>
     </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-data-viz">    
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-projects">    
         <li>
     <a class="dropdown-item" href="./palmtrees.html">
  <span class="dropdown-text">Palm Trees</span></a>
@@ -321,6 +321,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="./officewriters.html">
  <span class="dropdown-text">The Office Writers</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./traffic-stops.html">
+ <span class="dropdown-text">Traffic Stops</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item">
@@ -330,7 +334,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/nelson-hernandez47/ds002-website"> <i class="bi bi-github" role="img" aria-label="Source code for this site on GitHub">
+    <a class="nav-link" href="https://github.com/nelson-hernandez47/nelson-hernandez47.github.io"> <i class="bi bi-github" role="img" aria-label="Source code for this site on GitHub">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -368,7 +372,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    <p>How do professional coffee ratings vary by country of origin? An analysis of TidyTuesday data.</p>
+    <p>How do professional coffee ratings vary by country of origin?</p>
   </div>
 </div>
 
@@ -378,7 +382,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <div>
     <div class="quarto-title-meta-heading">Author</div>
     <div class="quarto-title-meta-contents">
-             <p>Nelson Hernandez Ubeda </p>
+             <p>Nelson Hernandez </p>
           </div>
   </div>
     
@@ -399,19 +403,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
-<p>This analysis uses the TidyTuesday dataset from July 7, 2020. It contains reviews of coffee beans by trained graders at the Coffee Quality Institute. Each row is one rated batch of beans. Along with the bean’s origin, species, and processing method, the data records scores for attributes like aroma, flavor, and acidity. Those scores add up to a total “cup points” rating out of 100.</p>
-<p>The plot below compares total cup points across countries of origin. I only included countries with at least 25 rated batches, so that each box is based on a reasonable number of ratings. I also removed one batch with a recorded score of 0.</p>
+<p>This analysis uses reviews of coffee beans by trained graders at the Coffee Quality Institute. James LeDoux scraped these reviews from the institute’s website in January 2018 (LeDoux, 2018), and TidyTuesday shared the data on July 7, 2020 (R for Data Science Online Learning Community, 2020). Each row is one rated batch of beans. Along with the bean’s origin, species, and processing method, the data records scores for attributes like aroma, flavor, and acidity. Those scores add up to a total “cup points” rating out of 100.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyverse)</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>coffee_ratings <span class="ot">&lt;-</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="st">'https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-07/coffee_ratings.csv'</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>coffee_ratings <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-07/coffee_ratings.csv"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
 </section>
 <section id="ratings-by-country-of-origin" class="level2">
 <h2 class="anchored" data-anchor-id="ratings-by-country-of-origin">Ratings by country of origin</h2>
+<p>To see whether some countries produce higher-rated coffee, I plot the total cup points of every batch by country of origin in <a href="#fig-coffee" class="quarto-xref">Figure&nbsp;1</a>. I only include countries with at least 25 rated batches, so that each box is based on a reasonable number of ratings. I also remove one batch with a recorded score of 0, which looks like a data entry error rather than a real rating. Countries are ordered by their median rating.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -432,19 +436,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="coffee_files/figure-html/unnamed-chunk-2-1.png" class="img-fluid figure-img" alt="Boxplots of total cup points for each country of origin with at least 25 rated coffee batches, ordered by median rating." width="672"></p>
+<div id="fig-coffee" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Boxplots of total cup points for each country of origin with at least 25 rated coffee batches, ordered by median rating.">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-coffee-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="coffee_files/figure-html/fig-coffee-1.png" class="img-fluid figure-img" alt="Boxplots of total cup points for each country of origin with at least 25 rated coffee batches, ordered by median rating." width="672">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-coffee-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: Total cup points of coffee batches from each country of origin with at least 25 rated batches. Each box shows the middle 50% of rated batches from that country, and countries are ordered by median rating.
+</figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Countries are ordered by median rating. Each box shows the middle 50% of rated batches from that country.</p>
+<p>The 14 countries in the plot have fairly similar typical ratings. Their medians run from about 80.8 cup points for Nicaragua to about 85.2 for Ethiopia, a gap of less than 5 points, and Ethiopia is the only country with a median above 85. Within a single country, ratings can vary much more than that: batches from Guatemala range from about 60 to almost 90 points.</p>
 </section>
 <section id="sources" class="level2">
 <h2 class="anchored" data-anchor-id="sources">Sources</h2>
-<p><strong>TidyTuesday:</strong> R for Data Science Online Learning Community (2020). <em>Coffee Ratings</em>, TidyTuesday, July 7, 2020. <a href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-07/readme.md" class="uri">https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-07/readme.md</a></p>
-<p><strong>Original data:</strong> Coffee Quality Institute coffee review pages, scraped in January 2018 by James LeDoux. LeDoux, J. (2018). <em>Coffee Quality Database</em> [Data set]. GitHub. <a href="https://github.com/jldbc/coffee-quality-database" class="uri">https://github.com/jldbc/coffee-quality-database</a>. Ratings by the Coffee Quality Institute, <a href="https://www.coffeeinstitute.org" class="uri">https://www.coffeeinstitute.org</a>.</p>
+<p>LeDoux, J. (2018). Coffee Quality Database [Data set]. GitHub. <a href="https://github.com/jldbc/coffee-quality-database" class="uri">https://github.com/jldbc/coffee-quality-database</a>. Ratings by the Coffee Quality Institute, <a href="https://www.coffeeinstitute.org" class="uri">https://www.coffeeinstitute.org</a>.</p>
+<p>R for Data Science Online Learning Community (2020). Coffee Ratings. TidyTuesday, July 7, 2020. <a href="https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-07/readme.md" class="uri">https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-07/readme.md</a></p>
 
 
 </section>

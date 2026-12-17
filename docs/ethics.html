@@ -2,25 +2,23 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.11.9">
+<meta name="generator" content="quarto-1.9.37">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Nelson Hernandez">
 <meta name="dcterms.date" content="2026-11-18">
+<meta name="description" content="An ethical analysis of a study that used deep learning to predict sexual orientation from photos of faces.">
 
 <title>The AI Gaydar Study – Nelson Hernandez</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
 */
+code{white-space: pre-wrap;}
 span.smallcaps{font-variant: small-caps;}
-div.columns{display: flex; gap: 1.5em;}
-div.column{flex: auto;}
-@media screen {
-div.columns{gap: min(4vw, 1.5em);}
-div.column{overflow-x: auto;}
-}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
 div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
 ul.task-list{list-style: none;}
 ul.task-list li input[type="checkbox"] {
@@ -40,19 +38,18 @@ ul.task-list li input[type="checkbox"] {
 <meta name="quarto:offset" content="./">
 <script src="site_libs/quarto-html/quarto.js" type="module"></script>
 <script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
-<script src="site_libs/quarto-html/scrollable-regions/scrollable-regions.js" type="module"></script>
 <script src="site_libs/quarto-html/popper.min.js"></script>
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-447e42e69aaa9833c0ba1b986f430b20.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-dark-d0ae9245876894da5ac7e18953ecc5cc.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-7f8f88aac4f3542376d5c11b86a4c14d.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-cc5e3c4564e6a35ead1008eca639be7c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
-<link href="site_libs/bootstrap/bootstrap-dark-f48fb05cf36c7d3a21b32e8ede64a95a.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
-<link href="site_libs/bootstrap/bootstrap-cc5e3c4564e6a35ead1008eca639be7c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-6b423f165eeea3787de40cb4f8e821c3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-dark-e8964db687007ca8dd88d9d9ce58e3ef.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="site_libs/bootstrap/bootstrap-6b423f165eeea3787de40cb4f8e821c3.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -85,7 +82,7 @@ ul.task-list li input[type="checkbox"] {
 <link rel="stylesheet" href="styles.css">
 </head>
 
-<body class="nav-fixed quarto-light"><a id="quarto-skip-link" class="visually-hidden-focusable" href="#quarto-document-content">Skip to main content</a><script id="quarto-html-before-body" type="application/javascript">
+<body class="nav-fixed quarto-light"><script id="quarto-html-before-body" type="application/javascript">
     const toggleBodyColorMode = (bsSheetEl) => {
       const mode = bsSheetEl.getAttribute("data-mode");
       const bodyEl = window.document.querySelector("body");
@@ -108,7 +105,6 @@ ul.task-list li input[type="checkbox"] {
       for (let i=0; i < toggles.length; i++) {
         const toggle = toggles[i];
         if (toggle) {
-          toggle.setAttribute("aria-checked", alternate ? "true" : "false");
           if (alternate) {
             toggle.classList.add("alternate");
           } else {
@@ -138,19 +134,13 @@ ul.task-list li input[type="checkbox"] {
       manageTransitions('#quarto-margin-sidebar .nav-link', true);
       // Switch the toggles
       setColorSchemeToggle(alternate)
-    }
-    // Hack to workaround the fact that safari doesn't
-    // properly recolor the scrollbar when toggling (#1455).
-    // Not run on load: stylesheets are set before first paint there, and
-    // scrolling would undo the scroll to a URL fragment (#14973).
-    // The one pixel nudge keeps the reader where they were.
-    const refreshSafariScrollbar = () => {
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
       if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
         manageTransitions("body", false);
-        const scrollY = window.scrollY;
-        window.scrollTo(0, scrollY > 0 ? scrollY - 1 : 1);
+        window.scrollTo(0, 1);
         setTimeout(() => {
-          window.scrollTo(0, scrollY);
+          window.scrollTo(0, 0);
           manageTransitions("body", true);
         }, 40);
       }
@@ -244,7 +234,6 @@ ul.task-list li input[type="checkbox"] {
       // Read the current dark / light value
       let toAlternate = !hasAlternateSentinel();
       toggleColorMode(toAlternate);
-      refreshSafariScrollbar();
       setStyleSentinel(toAlternate);
       toggleGiscusIfUsed(toAlternate, darkModeDefault);
       window.dispatchEvent(new Event('resize'));
@@ -259,14 +248,15 @@ ul.task-list li input[type="checkbox"] {
 
 <div id="quarto-search-results"></div>
   <header id="quarto-header" class="headroom fixed-top">
-    <nav class="navbar navbar-expand-lg " data-bs-theme="dark" aria-label="Site">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
       <div class="navbar-container container-fluid">
       <div class="navbar-brand-container mx-auto">
     <a class="navbar-brand" href="./index.html">
     <span class="navbar-title">Nelson Hernandez</span>
     </a>
   </div>
-          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
   <span class="navbar-toggler-icon"></span>
 </button>
           <div class="collapse navbar-collapse" id="navbarCollapse">
@@ -276,10 +266,10 @@ ul.task-list li input[type="checkbox"] {
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data-viz" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Data Viz</span>
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-projects" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Projects</span>
     </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-data-viz">    
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-projects">    
         <li>
     <a class="dropdown-item" href="./palmtrees.html">
  <span class="dropdown-text">Palm Trees</span></a>
@@ -309,16 +299,15 @@ ul.task-list li input[type="checkbox"] {
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/nelson-hernandez47/ds002-website"> <i class="bi bi-github" role="img" aria-label="Source code for this site on GitHub">
+    <a class="nav-link" href="https://github.com/nelson-hernandez47/nelson-hernandez47.github.io"> <i class="bi bi-github" role="img" aria-label="Source code for this site on GitHub">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
-  <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
 </div>
-            <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
     </nav>
 </header>
@@ -327,7 +316,7 @@ ul.task-list li input[type="checkbox"] {
 <!-- sidebar -->
 <!-- margin-sidebar -->
     <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
+        <nav id="TOC" role="doc-toc" class="toc-active">
     <h2 id="toc-title">On this page</h2>
    
   <ul>
@@ -336,20 +325,17 @@ ul.task-list li input[type="checkbox"] {
   <li><a href="#the-data-science-component" id="toc-the-data-science-component" class="nav-link" data-scroll-target="#the-data-science-component">The data science component</a></li>
   <li><a href="#the-ethical-dilemma" id="toc-the-ethical-dilemma" class="nav-link" data-scroll-target="#the-ethical-dilemma">The ethical dilemma</a></li>
   </ul></li>
-  <li><a href="#four-ethical-questions" id="toc-four-ethical-questions" class="nav-link" data-scroll-target="#four-ethical-questions">Four ethical questions</a>
-  <ul class="collapse">
-  <li><a href="#what-is-the-permission-structure-for-using-the-data-was-it-followed" id="toc-what-is-the-permission-structure-for-using-the-data-was-it-followed" class="nav-link" data-scroll-target="#what-is-the-permission-structure-for-using-the-data-was-it-followed">1. What is the permission structure for using the data? Was it followed?</a></li>
-  <li><a href="#what-was-the-consent-structure-for-recruiting-participants-were-the-participants-aware-of-the-ways-their-data-would-be-used-for-research-was-informed-consent-possible-can-you-provide-informed-consent-for-applications-that-are-yet-foreseen" id="toc-what-was-the-consent-structure-for-recruiting-participants-were-the-participants-aware-of-the-ways-their-data-would-be-used-for-research-was-informed-consent-possible-can-you-provide-informed-consent-for-applications-that-are-yet-foreseen" class="nav-link" data-scroll-target="#what-was-the-consent-structure-for-recruiting-participants-were-the-participants-aware-of-the-ways-their-data-would-be-used-for-research-was-informed-consent-possible-can-you-provide-informed-consent-for-applications-that-are-yet-foreseen">2. What was the consent structure for recruiting participants? Were the participants aware of the ways their data would be used for research? Was informed consent possible? Can you provide informed consent for applications that are yet foreseen?</a></li>
-  <li><a href="#what-was-the-data-collection-process-were-the-observations-collected-ethically-are-there-missing-observations" id="toc-what-was-the-data-collection-process-were-the-observations-collected-ethically-are-there-missing-observations" class="nav-link" data-scroll-target="#what-was-the-data-collection-process-were-the-observations-collected-ethically-are-there-missing-observations">3. What was the data collection process? Were the observations collected ethically? Are there missing observations?</a></li>
-  <li><a href="#who-was-measured-are-those-individuals-representative-of-the-people-to-whom-wed-like-to-generalize-apply-the-algorithm-should-we-analyze-data-if-we-do-not-know-how-the-data-were-collected" id="toc-who-was-measured-are-those-individuals-representative-of-the-people-to-whom-wed-like-to-generalize-apply-the-algorithm-should-we-analyze-data-if-we-do-not-know-how-the-data-were-collected" class="nav-link" data-scroll-target="#who-was-measured-are-those-individuals-representative-of-the-people-to-whom-wed-like-to-generalize-apply-the-algorithm-should-we-analyze-data-if-we-do-not-know-how-the-data-were-collected">4. Who was measured? Are those individuals representative of the people to whom we’d like to generalize / apply the algorithm? Should we analyze data if we do not know how the data were collected?</a></li>
-  </ul></li>
+  <li><a href="#permission-to-use-the-data" id="toc-permission-to-use-the-data" class="nav-link" data-scroll-target="#permission-to-use-the-data">Permission to use the data</a></li>
+  <li><a href="#consent" id="toc-consent" class="nav-link" data-scroll-target="#consent">Consent</a></li>
+  <li><a href="#how-the-data-were-collected" id="toc-how-the-data-were-collected" class="nav-link" data-scroll-target="#how-the-data-were-collected">How the data were collected</a></li>
+  <li><a href="#who-was-measured" id="toc-who-was-measured" class="nav-link" data-scroll-target="#who-was-measured">Who was measured</a></li>
   <li><a href="#why-it-matters" id="toc-why-it-matters" class="nav-link" data-scroll-target="#why-it-matters">Why it matters</a></li>
   <li><a href="#references" id="toc-references" class="nav-link" data-scroll-target="#references">References</a></li>
   </ul>
 </nav>
     </div>
 <!-- main -->
-<main class="content" id="quarto-document-content" tabindex="-1">
+<main class="content" id="quarto-document-content">
 
 
 <header id="title-block-header" class="quarto-title-block default">
@@ -357,6 +343,11 @@ ul.task-list li input[type="checkbox"] {
 <h1 class="title">The AI Gaydar Study</h1>
 </div>
 
+<div>
+  <div class="description">
+    <p>An ethical analysis of a study that used deep learning to predict sexual orientation from photos of faces.</p>
+  </div>
+</div>
 
 
 <div class="quarto-title-meta">
@@ -385,41 +376,41 @@ ul.task-list li input[type="checkbox"] {
 
 <section id="the-scenario" class="level2">
 <h2 class="anchored" data-anchor-id="the-scenario">The scenario</h2>
-<p>In September 2017, two researchers at Stanford’s Graduate School of Business, Yilun Wang and Michal Kosinski, released a study in the Journal of Personality and Social Psychology in 2018 claiming that a computer could look at a photo of someone’s face and guess whether that person is gay or straight, and that it could do this more accurately than people can (Wang &amp; Kosinski, 2018).</p>
+<p>In September 2017, news spread of a study by two researchers at Stanford’s Graduate School of Business, Yilun Wang and Michal Kosinski, that had been cleared for publication in the Journal of Personality and Social Psychology (Venton, 2017). The study, which appeared in the journal in 2018, claimed that a computer could look at a photo of someone’s face and guess whether that person is gay or straight, and that it could do this better than people can (Wang &amp; Kosinski, 2018).</p>
 <section id="the-data-science-component" class="level3">
 <h3 class="anchored" data-anchor-id="the-data-science-component">The data science component</h3>
-<p>Everything in this subsection comes from the paper (Wang &amp; Kosinski, 2018). The researchers collected photos from public profiles on a U.S. dating website, which the paper does not name. The researchers also took each person’s sexual orientation from their profile, based on the gender of the partners the person said they were looking for. They kept only photos showing one clear face looking at the camera, and they paid workers on Amazon’s Mechanical Turk to confirm that each face belonged to an adult, was white, and matched the gender on the profile. The final sample was 35,326 photos of 14,776 people aged 18 to 40, with equal numbers of gay and straight men (3,947 each) and of lesbian and straight women (3,441 each).</p>
-<p>Each photo was then run through VGG-Face, an existing neural network trained to recognize faces, which turns a face into a list of 4,096 numbers. The researchers reduced those numbers to 500 with singular value decomposition, used a LASSO logistic regression to predict sexual orientation from them, and tested the model with 20-fold cross-validation, so it was always graded on people it had not been trained on.</p>
-<p>The paper reports accuracy as AUC, meaning that if the model is given one gay person and one straight person, the AUC is how often it ranks the gay person as more likely to be gay. With one photo per person, the AUC was 0.81 for men and 0.71 for women. Furthermore, with five photos per person, it was 0.91 for men and 0.83 for women. On the other hand, human judges looking at the same photos reached only 0.61 for men and 0.54 for women.</p>
+<p>Wang and Kosinski collected photos from public profiles on a U.S. dating website, which the paper does not name, and they took each person’s sexual orientation from their profile, based on the gender of the partners the person said they were looking for (Wang &amp; Kosinski, 2018). They kept only photos showing one clear face looking at the camera, and they paid workers on Amazon’s Mechanical Turk to confirm that each face belonged to an adult, was white, and matched the gender on the profile (Wang &amp; Kosinski, 2018). The final sample was 35,326 photos of 14,776 people aged 18 to 40 (Wang &amp; Kosinski, 2018). Each pair of groups had the same number of people (3,947 gay and 3,947 straight men, and 3,441 lesbian and 3,441 straight women), but the number of photos per group was only roughly balanced, ranging from 7,457 photos of lesbian women to 10,228 photos of straight women (Wang &amp; Kosinski, 2018).</p>
+<p>Each photo was then run through VGG-Face, an existing neural network trained to recognize faces, which turns a face into a list of 4,096 numbers (Wang &amp; Kosinski, 2018). The researchers reduced those numbers to 500 with singular value decomposition, used a LASSO logistic regression to predict sexual orientation from them, and tested the model with 20-fold cross-validation, so it was always graded on people it had not been trained on (Wang &amp; Kosinski, 2018).</p>
+<p>The paper measures how well the model works with AUC, the area under the ROC curve (Wang &amp; Kosinski, 2018). AUC is not the share of people that the model classifies correctly. Instead, if you pick one gay person and one straight person at random, the AUC is the probability that the model gives the gay person the higher score. An AUC of 0.5 means the model ranks people no better than a coin flip, and an AUC of 1 means it always ranks the gay person higher. Because AUC only looks at how the model ranks people, it says nothing about how many people would be labeled correctly once a cutoff is chosen, which also depends on how many people in a group are actually gay. With one photo per person, the AUC was 0.81 for men and 0.71 for women, and with five photos per person, it was 0.91 for men and 0.83 for women (Wang &amp; Kosinski, 2018). On the other hand, human judges looking at the same photos reached AUCs of only 0.61 for men and 0.54 for women (Wang &amp; Kosinski, 2018).</p>
 </section>
 <section id="the-ethical-dilemma" class="level3">
 <h3 class="anchored" data-anchor-id="the-ethical-dilemma">The ethical dilemma</h3>
-<p>The authors actually seemingly presented the study as a warning. Photos of billions of people already sit on dating sites, photo-sharing sites, and government databases, so ordinary machine learning tools like theirs “could be deployed to detect sexual orientation without a person’s consent or knowledge” (Wang &amp; Kosinski, 2018). GLAAD and the Human Rights Campaign (HRC), two of the largest LGBTQ advocacy groups in the U.S., called the study dangerous and flawed, and warned that a repressive government could use research like this to identify and persecute people it believes are gay (Riley, 2017). The dilemma is whether it is ethical to build and publish a working method for exposing a private, sometimes criminalized trait, using the faces of thousands of people who never agreed to be studied, in order to warn the world that such a method is possible.</p>
+<p>The authors presented the study as a warning. Photos of billions of people already sit on dating sites, photo-sharing sites, and government databases, so ordinary machine learning tools like theirs “could be deployed to detect sexual orientation without a person’s consent or knowledge” (Wang &amp; Kosinski, 2018). GLAAD and the Human Rights Campaign (HRC), two of the largest LGBTQ advocacy groups in the U.S., called the study dangerous and flawed, and warned that a repressive government could use research like this to identify and persecute people it believes are gay (Riley, 2017). The dilemma is whether it is ethical to build and publish a working method for exposing a private, sometimes criminalized trait, using the faces of thousands of people who never agreed to be studied, in order to warn the world that such a method is possible.</p>
 </section>
 </section>
-<section id="four-ethical-questions" class="level2">
-<h2 class="anchored" data-anchor-id="four-ethical-questions">Four ethical questions</h2>
-<section id="what-is-the-permission-structure-for-using-the-data-was-it-followed" class="level3">
-<h3 class="anchored" data-anchor-id="what-is-the-permission-structure-for-using-the-data-was-it-followed">1. What is the permission structure for using the data? Was it followed?</h3>
-<p>A permission structure is the set of approvals that allow researchers to use data, such as review by an ethics board and the terms of the platform the data came from. In this study, the permission structure was followed on paper. The paper states that the study was approved by Stanford’s Institutional Review Board (IRB), the committee that reviews research on human subjects (Wang &amp; Kosinski, 2018), and the American Psychological Association, which publishes the journal, reviewed the researchers’ documentation of that approval before the paper came out (Venton, 2017). However, Metcalf (2017) argues that this approval says little about whether the research was ethical. In his reading, the IRB most likely treated the study as low risk because the photos were already public and the researchers never interacted with anyone, and the federal rules that IRBs enforce were written for studies that intervene in people’s lives, not for studies that mine data that already exists. He also notes that IRBs are not allowed to weigh harms to people outside the study (Metcalf, 2017). Unfortunately, the other part of the permission structure, the dating site’s terms of service, cannot be checked, because the paper does not name the site as previously discussed.</p>
+<section id="permission-to-use-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="permission-to-use-the-data">Permission to use the data</h2>
+<p>A permission structure is the set of approvals that allow researchers to use data, such as review by an ethics board and the terms of the platform the data came from. In this study, the permission structure was followed on paper. The paper states that the study was approved by Stanford’s Institutional Review Board (IRB), the committee that reviews research on human subjects (Wang &amp; Kosinski, 2018), and the American Psychological Association, which publishes the journal, reviewed the researchers’ documentation of that approval before the paper came out (Venton, 2017). However, Metcalf (2017) argues that this approval says little about whether the research was ethical. In his reading, the IRB most likely treated the study as low risk because the photos were already public and the researchers never interacted with anyone, and the federal rules that IRBs enforce were written for studies that intervene in people’s lives, not for studies that mine data that already exists (Metcalf, 2017). He also notes that IRBs are not allowed to weigh harms to people outside the study (Metcalf, 2017). The other part of the permission structure, the dating site’s terms of service, cannot be checked, because the paper does not name the site. The terms may have included a general clause allowing research of some kind, but readers have no way to know.</p>
 </section>
-<section id="what-was-the-consent-structure-for-recruiting-participants-were-the-participants-aware-of-the-ways-their-data-would-be-used-for-research-was-informed-consent-possible-can-you-provide-informed-consent-for-applications-that-are-yet-foreseen" class="level3">
-<h3 class="anchored" data-anchor-id="what-was-the-consent-structure-for-recruiting-participants-were-the-participants-aware-of-the-ways-their-data-would-be-used-for-research-was-informed-consent-possible-can-you-provide-informed-consent-for-applications-that-are-yet-foreseen">2. What was the consent structure for recruiting participants? Were the participants aware of the ways their data would be used for research? Was informed consent possible? Can you provide informed consent for applications that are yet foreseen?</h3>
-<p>Informed consent means that people know what data is being collected about them, how it will be used, what the risks are, and that they agree before anything happens. This study had no consent structure, because no one was recruited. Instead, the researchers collected photos that 14,776 people had posted to find a date. Those people were not told that their photos were being used for research, so they could not have been aware of how their data would be used. Informed consent was possible in principle, since researchers can recruit volunteers who agree to share their photos and sexual orientation, but collecting existing profiles meant that no one was asked. The study also shows why consent cannot cover applications that are not yet foreseen, as someone filling out a dating profile could not have imagined that their face would help train a classifier for their own sexuality, so even agreeing to the site’s terms would not have been informed consent to this use.</p>
+<section id="consent" class="level2">
+<h2 class="anchored" data-anchor-id="consent">Consent</h2>
+<p>Informed consent means that people know what data is being collected about them, how it will be used, and what the risks are, and that they agree before anything happens. This study had no consent structure, because no one was recruited. Instead, the researchers collected photos that 14,776 people had posted to find a date (Wang &amp; Kosinski, 2018). Those people were not told that their photos were being used for this study, so they could not have been aware of how their data would be used. Informed consent was possible in principle, since researchers can recruit volunteers who agree to share their photos and sexual orientation, but collecting existing profiles meant that no one was asked.</p>
+<p>Because the site is not named, we cannot tell whether its terms of service mentioned research. If they did, users may have technically agreed to some research use when they signed up. Still, a general clause in a site’s terms is not the same as informed consent to a particular study, because informed consent requires knowing the specific use and its risks. This is the problem with consent for applications that are not yet foreseen: people can only consent to uses they can be told about, and a general research clause cannot describe the specific risks of a classifier that had not been built yet.</p>
 </section>
-<section id="what-was-the-data-collection-process-were-the-observations-collected-ethically-are-there-missing-observations" class="level3">
-<h3 class="anchored" data-anchor-id="what-was-the-data-collection-process-were-the-observations-collected-ethically-are-there-missing-observations">3. What was the data collection process? Were the observations collected ethically? Are there missing observations?</h3>
-<p>The data were collected by downloading public dating-site photos, filtering them, and having Mechanical Turk workers judge each person’s age, race, and gender (Wang &amp; Kosinski, 2018). The observations were collected without the knowledge of the people in them, and other parts of the process also raise ethical concerns. The label “gay” or “straight” was not a person’s own description of their identity but the gender they were searching for on the site. GLAAD and HRC pointed out that this treats sexual activity and sexual orientation as the same thing, that the researchers took people’s ages and orientations from their profiles without verifying them, and that the study allowed for only two orientations (Riley, 2017), which is unlikely true for every case. Another concern was that race was not self-reported either. Strangers decided whether each face looked white, and Metcalf (2017) notes that the workers’ instructions used example photos to show them what each racial category was supposed to look like. There are many missing observations, and they are not random. The data contain no people of color, which the authors say is because the site had too few photos of non-white gay and lesbian users. There are also no bisexual people, no one outside the categories of man and woman, and no one over 40, and every gay or lesbian person in the data was out enough to post a public profile looking for same-gender partners, so closeted people are missing too (Riley, 2017; Wang &amp; Kosinski, 2018).</p>
+<section id="how-the-data-were-collected" class="level2">
+<h2 class="anchored" data-anchor-id="how-the-data-were-collected">How the data were collected</h2>
+<p>The data were collected by downloading public dating-site photos, filtering them, and having Mechanical Turk workers judge each person’s age, race, and gender (Wang &amp; Kosinski, 2018). The observations were collected without the knowledge of the people in them, and other parts of the process also raise ethical concerns. The label “gay” or “straight” was not a person’s own description of their identity but the gender they were searching for on the site (Wang &amp; Kosinski, 2018). GLAAD and HRC pointed out that this treats sexual activity and sexual orientation as the same thing, that the researchers took people’s ages and orientations from their profiles without verifying them, and that the study allowed for only two orientations (Riley, 2017), which does not fit everyone. Race was not self-reported either. Strangers decided whether each face looked white, and Metcalf (2017) notes that the workers’ instructions used example photos to show them what each racial category was supposed to look like.</p>
+<p>There are many missing observations, and they are not random. The data contain no people of color, which the authors say is because the site had too few photos of non-white gay and lesbian users (Wang &amp; Kosinski, 2018). There are also no bisexual people, no one outside the categories of man and woman, and no one over 40, and every gay or lesbian person in the data was out enough to post a public profile looking for same-gender partners, so closeted people are missing too (Riley, 2017; Wang &amp; Kosinski, 2018).</p>
 </section>
-<section id="who-was-measured-are-those-individuals-representative-of-the-people-to-whom-wed-like-to-generalize-apply-the-algorithm-should-we-analyze-data-if-we-do-not-know-how-the-data-were-collected" class="level3">
-<h3 class="anchored" data-anchor-id="who-was-measured-are-those-individuals-representative-of-the-people-to-whom-wed-like-to-generalize-apply-the-algorithm-should-we-analyze-data-if-we-do-not-know-how-the-data-were-collected">4. Who was measured? Are those individuals representative of the people to whom we’d like to generalize / apply the algorithm? Should we analyze data if we do not know how the data were collected?</h3>
-<p>The people who were measured were young, white, out, American dating-site users whose race and gender were confirmed by strangers (Wang &amp; Kosinski, 2018). They are not representative of the people a tool like this would be applied to: people in other countries, people of color, older people, bisexual people, people who have not come out, and much more. The authors concede that openly gay people may differ from people who are not open about it, so the classifier may be less accurate for them (Wang &amp; Kosinski, 2018). They tested the model on a second sample of 918 photos of openly gay men from Facebook, where it separated those men from straight dating-site users 74% of the time, but those men were also openly gay (Wang &amp; Kosinski, 2018). Even on people like the ones it was trained on, applying the model would label many people wrongly. In the paper’s own simulation of 1,000 men in which 70 were gay, 47 of the 100 men the model rated most likely to be gay actually were, so 53 of them were straight men flagged by mistake, and that was using five photos per person (Wang &amp; Kosinski, 2018). GLAAD and HRC raised this exact concern, too (Riley, 2017)! If a tool like this were used to target people, straight people would be wrongly labeled too. As for analyzing data without knowing how it was collected, the researchers knew their own process, but readers cannot fully check it, because the website the data came from is not named (Wang &amp; Kosinski, 2018).</p>
-</section>
+<section id="who-was-measured" class="level2">
+<h2 class="anchored" data-anchor-id="who-was-measured">Who was measured</h2>
+<p>The people who were measured were young, white, out, American dating-site users whose race and gender were confirmed by strangers (Wang &amp; Kosinski, 2018). They are not representative of the people a tool like this would be applied to: people in other countries, people of color, older people, bisexual people, people who have not come out, and many more. The authors concede that openly gay people may differ from people who are not open about it, so the classifier may work less well for them (Wang &amp; Kosinski, 2018). They tested the model on a second sample of 918 photos of openly gay men from Facebook, where it separated those men from straight dating-site users with an AUC of 0.74, but those men were also openly gay (Wang &amp; Kosinski, 2018).</p>
+<p>Even on people like the ones it was trained on, applying the model would label many people wrongly, which is the gap between a high AUC and correct labels described above. In the paper’s own simulation of 1,000 men in which 70 were gay, 47 of the 100 men the model rated most likely to be gay actually were, so 53 of them were straight men flagged by mistake, and that was using five photos per person (Wang &amp; Kosinski, 2018). GLAAD and HRC raised this concern too (Riley, 2017). If a tool like this were used to target people, straight people would be wrongly labeled as well. As for analyzing data without knowing how it was collected, the researchers knew their own process, but readers cannot fully check it, because the website the data came from is not named (Wang &amp; Kosinski, 2018).</p>
 </section>
 <section id="why-it-matters" class="level2">
 <h2 class="anchored" data-anchor-id="why-it-matters">Why it matters</h2>
-<p>Who benefits? The researchers gained a high-profile publication, and the method is useful to anyone who wants to sort people by sexual orientation without asking them. The authors argue that LGBTQ people benefit too, from the warning and from evidence that sexual orientation is not a choice (Wang &amp; Kosinski, 2018).</p>
-<p>Who is neglected or harmed? The 14,776 people whose faces were used without their knowledge are harmed. So are gay people living where homosexuality is criminalized or persecuted, who are the people GLAAD and HRC (Riley, 2017) and Metcalf (2017) worried about. Metcalf points to Chechnya, where the government was targeting gay men, as the kind of place where an automated “gaydar” would be used, and straight people who would be misclassified are harmed as well. Queer people of color, bisexual people, and people outside the gender binary are neglected as well because they were left out of the data, but they would not be left out of the tool’s use.</p>
+<p>Who benefits? The researchers gained a high-profile publication, and the method is useful to anyone who wants to sort people by sexual orientation without asking them. The authors argue that their findings are useful to the public and to policymakers, who they hope will use them to design technologies and write policies that reduce the risks faced by gay communities (Wang &amp; Kosinski, 2018). They also present the study as a scientific contribution, arguing that their results support the prenatal hormone theory, which links sexual orientation to hormone exposure before birth (Wang &amp; Kosinski, 2018).</p>
+<p>Who is neglected or harmed? The 14,776 people whose faces were used were wronged even if nothing bad has happened to them yet. Their photos and sexual orientations were used, without their knowledge, to build and publicize a tool that could be turned against people like them, and they never had the chance to say no. They are also exposed to a new risk: the dataset links each of their faces to a sexual orientation, so if it were ever shared or leaked, anyone could look up the orientation of every person in it, including people who are open on a dating site but not with their family or at work. Gay people living where homosexuality is criminalized or persecuted could be harmed as well, and they are the people GLAAD and HRC (Riley, 2017) and Metcalf (2017) worried about. Metcalf (2017) points to Chechnya, where the government was targeting gay men, as the kind of place where an automated “gaydar” would be used. Straight people who would be misclassified could be harmed too. Queer people of color, bisexual people, and people outside the gender binary are neglected because they were left out of the data, but they would not be left out of the tool’s use.</p>
 <p>Were the ethical violations in the interest of profit, surveillance, or power? Not profit, since no product was sold. However, for surveillance, yes. Whatever the intent, the paper shows how members of a minority group could be identified from photos without their consent or knowledge, which the authors themselves warn that companies and governments could do (Wang &amp; Kosinski, 2018). Concerning power, the researchers decided who counts as gay, white, a man, or a woman for thousands of people who had no say, and then published a method that lets anyone with enough photos do the same.</p>
 </section>
 <section id="references" class="level2">
@@ -439,50 +430,15 @@ ul.task-list li input[type="checkbox"] {
   window.document.addEventListener("DOMContentLoaded", function (event) {
     // Ensure there is a toggle, if there isn't float one in the top right
     if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
-      const toggle = window.document.createElement('button');
-      toggle.type = "button";
-      toggle.setAttribute("role", "switch");
-      toggle.setAttribute("aria-checked", "false");
-      toggle.classList.add('top-right');
-      toggle.classList.add('quarto-color-scheme-toggle');
-      toggle.setAttribute("aria-label", "Toggle dark mode");
-      toggle.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
       const i = window.document.createElement("i");
       i.classList.add('bi');
-      toggle.appendChild(i);
-      // Put the toggle in a landmark of its own, so that landmark navigation
-      // can reach it.
-      //
-      // The container is always a fresh direct child of body, and the toggle is
-      // never moved into page furniture that the theme or the author controls.
-      // The toggle is positioned against the page, so any ancestor that
-      // establishes a containing block captures it: a positioned element or a
-      // grid for position: absolute, and transform, filter, will-change or
-      // contain for position: fixed. A direct child of body has none of these
-      // to inherit, and the shift when one appears is silent and visual.
-      //
-      // ARIA says a document should have at most one banner, and axe reports a
-      // duplicate whether or not the banners carry distinct labels. So use a
-      // header when the page has no banner yet, and a named region otherwise.
-      //
-      // A header is a banner wherever it sits, unless it is inside sectioning
-      // content, so this cannot just look at the children of body: a custom
-      // page layout wraps the title block header in a plain div. An explicit
-      // role="banner" always counts.
-      const sectioning = 'article, aside, main, nav, section, [role="article"], [role="complementary"], [role="main"], [role="navigation"], [role="region"]';
-      const hasBanner = Array.from(
-        window.document.querySelectorAll('header:not([role]), [role="banner"]')
-      ).some(function(el) {
-        return el.hasAttribute("role") || el.closest(sectioning) === null;
-      });
-      const container = window.document.createElement(hasBanner ? "div" : "header");
-      if (hasBanner) {
-        container.setAttribute("role", "region");
-        container.setAttribute("aria-label", "Toggle dark mode");
-      }
-      container.classList.add('quarto-color-scheme-toggle-container');
-      container.appendChild(toggle);
-      window.document.body.appendChild(container);
+      a.appendChild(i);
+      window.document.body.appendChild(a);
     }
     setColorSchemeToggle(hasAlternateSentinel())
     const icon = "";
@@ -561,8 +517,7 @@ ul.task-list li input[type="checkbox"] {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
       // Inspect non-navigation links and adorn them if external
-      window.quartoDecorateExternalLinks = function (root) {
-     var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
       for (var i=0; i<links.length; i++) {
         const link = links[i];
         if (!isInternal(link.href)) {
@@ -571,69 +526,8 @@ ul.task-list li input[type="checkbox"] {
           if (link.dataset.originalHref !== undefined) {
             link.href = link.dataset.originalHref;
           }
-          if (!link.classList.contains('no-external-icon')) {
-          }
         }
       }
-      };
-      window.quartoDecorateExternalLinks(window.document);
-    // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
-    // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
-    const hideOnEscAndFocusOut = {
-      name: 'hideOnEscAndFocusOut',
-      defaultValue: true,
-      fn(instance) {
-        const dismiss = () => {
-          // A show scheduled by the trigger delay would otherwise reopen it
-          instance.clearDelayTimeouts();
-          instance.hide();
-        };
-        const onKeyDown = (event) => {
-          if (event.key !== 'Escape') {
-            return;
-          }
-          // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
-          // except an open reveal.js slide menu, which Esc should close too.
-          // The menu handles keys only when its keyboard option is on.
-          const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
-            window.Reveal.getConfig().menu?.keyboard !== false;
-          if (!menuHandlesEsc) {
-            event.stopPropagation();
-          }
-          if (instance.popper.contains(window.document.activeElement)) {
-            // Disabled while refocusing so the focus trigger does not reopen it
-            instance.disable();
-            instance.reference.focus();
-            instance.enable();
-          }
-          dismiss();
-        };
-        const onFocusOut = (event) => {
-          const target = event.relatedTarget;
-          if (target && !instance.reference.contains(target) &&
-              !instance.popper.contains(target)) {
-            dismiss();
-          }
-        };
-        // On the trigger too: a click trigger (code-annotations: select) has no
-        // blur handling. Attached for the instance's lifetime so leaving the
-        // trigger also cancels a show still pending on the trigger delay.
-        instance.reference.addEventListener('focusout', onFocusOut);
-        return {
-          onShow() {
-            window.document.addEventListener('keydown', onKeyDown, true);
-            instance.popper.addEventListener('focusout', onFocusOut);
-          },
-          onHide() {
-            window.document.removeEventListener('keydown', onKeyDown, true);
-            instance.popper.removeEventListener('focusout', onFocusOut);
-          },
-          onDestroy() {
-            instance.reference.removeEventListener('focusout', onFocusOut);
-          },
-        };
-      },
-    };
     function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
       const config = {
         allowHTML: true,
@@ -647,7 +541,6 @@ ul.task-list li input[type="checkbox"] {
         interactiveBorder: 10,
         theme: 'quarto',
         placement: 'bottom-start',
-        plugins: [hideOnEscAndFocusOut],
       };
       if (contentFn) {
         config.content = contentFn;
@@ -810,54 +703,44 @@ ul.task-list li input[type="checkbox"] {
           const lineIds = lines.map((line) => {
             return targetCell + "-" + line;
           })
-          // Each band is positioned against its own containing block, which is
-          // not the offsetParent of the lines, so place it from client rects.
-          const placeBand = (band, firstEl, lastEl, codeBlock) => {
-            const container = band.offsetParent;
-            if (container === null) {
-              return;
-            }
-            const containerRect = container.getBoundingClientRect();
-            // Reveal.js scales slides with a transform, so convert client
-            // pixels back to the CSS pixels of the container.
-            const scale = containerRect.height / container.offsetHeight || 1;
-            const firstRect = firstEl.getBoundingClientRect();
-            const lastRect = lastEl.getBoundingClientRect();
-            const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
-            const height = (lastRect.bottom - firstRect.top) / scale;
-            band.style.top = top - 2 + "px";
-            band.style.height = height + 4 + "px";
-            if (codeBlock) {
-              // Without the copy button wrapper, the containing block is wider
-              // than the code block, so span the code block explicitly.
-              const blockRect = codeBlock.getBoundingClientRect();
-              band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
-              band.style.width = blockRect.width / scale + "px";
-            }
-          };
+          let top = null;
+          let height = null;
+          let parent = null;
           if (lineIds.length > 0) {
-            const el = window.document.getElementById(lineIds[0]);
-            const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-            const parent = el.parentElement.parentElement;
-            // cook up a div (if necessary) and position it
-            let div = window.document.getElementById("code-annotation-line-highlight");
-            if (div === null) {
-              div = window.document.createElement("div");
-              div.setAttribute("id", "code-annotation-line-highlight");
-              div.style.position = 'absolute';
-              parent.appendChild(div);
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
             }
-            placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
-            let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-            if (gutterDiv === null) {
-              gutterDiv = window.document.createElement("div");
-              gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-              gutterDiv.style.position = 'absolute';
-              const codeCell = window.document.getElementById(targetCell);
-              const gutter = codeCell.querySelector('.code-annotation-gutter');
-              gutter.appendChild(gutterDiv);
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
             }
-            placeBand(gutterDiv, el, lastEl);
             selectedAnnoteEl = annoteEl;
           }
         };
@@ -955,9 +838,6 @@ ul.task-list li input[type="checkbox"] {
       }
     }
   });
-  </script>
-  <script type="application/javascript">
-  window.quartoScrollableRegionsLabels = {"code":"Scrollable code","output":"Scrollable output"};
   </script>
 </div> <!-- /content -->
 

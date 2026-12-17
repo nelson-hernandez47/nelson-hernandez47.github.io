@@ -1,5 +1,5 @@
 ---
-title: "Nelson Hernandez Ubeda"
+title: "Nelson Hernandez"
 image: images/profile.jpg
 toc: false
 about:
@@ -13,7 +13,7 @@ about:
       target: _blank
     - icon: code-slash
       text: Site source code
-      href: https://github.com/nelson-hernandez47/ds002-website
+      href: https://github.com/nelson-hernandez47/nelson-hernandez47.github.io
       target: _blank
     - icon: envelope
       text: Email
@@ -24,21 +24,26 @@ I'm a mathematics major with a minor in data science at Pomona College (class of
 
 ## Education
 
-**Pomona College**, Claremont, CA\
+Pomona College, Claremont, CA\
 B.A. in Mathematics, minor in Data Science, expected 2028
 
 ## Experience
 
-**Research Assistant**, STATSLab, Claremont McKenna College
+- Research Assistant, STATSLab, Claremont McKenna College
+- Partner (Tutor), Quantitative Skills Center, Pomona College
+- Mentor, ISMP
+- Mentor, PHYS 070, Pomona College
+- Mentor, MATH 030, Pomona College
 
-**Partner (Tutor)**, Quantitative Skills Center, Pomona College
+## Projects
 
-**Mentor**, ISMP
-
-**Mentor**, PHYS 070, Pomona College
-
-**Mentor**, MATH 030, Pomona College
+- [Palm Trees](palmtrees.qmd): how maximum stem height varies across palm subfamilies.
+- [Coffee Ratings](coffee.qmd): how professional coffee ratings vary by country of origin.
+- [The Office](theoffice.qmd): a text analysis of every line of The Office, using string functions and regular expressions.
+- [The Office Writers](officewriters.qmd): permutation tests of whether episodes written by cast members were rated higher on IMDb.
+- [Traffic Stops](traffic-stops.qmd): an SQL analysis of pedestrian and vehicle police stops in Los Angeles, New Orleans, and Oakland.
+- [The AI Gaydar Study](ethics.qmd): an ethical analysis of a study that predicted sexual orientation from photos of faces.
 
 ## About this site
 
-This site was built with [Quarto](https://quarto.org) and is hosted on GitHub Pages. The code that builds it is on [GitHub](https://github.com/nelson-hernandez47/ds002-website). Under **Data Viz** you'll find two short analyses of [TidyTuesday](https://github.com/rfordatascience/tidytuesday) datasets.
+This site was built with [Quarto](https://quarto.org) and is hosted on GitHub Pages. The code that builds it is on [GitHub](https://github.com/nelson-hernandez47/nelson-hernandez47.github.io).

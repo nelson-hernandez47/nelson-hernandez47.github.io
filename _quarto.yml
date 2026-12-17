@@ -1,6 +1,9 @@
 project:
   type: website
   output-dir: docs
+  # build only the .qmd pages, so README.md is not turned into a page
+  render:
+    - "*.qmd"
 
 website:
   title: "Nelson Hernandez"
@@ -8,7 +11,7 @@ website:
     left:
       - href: index.qmd
         text: Home
-      - text: "Data Viz"
+      - text: "Projects"
         menu:
           - text: "Palm Trees"
             href: palmtrees.qmd
@@ -24,7 +27,7 @@ website:
         text: Ethics
     right:
       - icon: github
-        href: https://github.com/nelson-hernandez47/ds002-website
+        href: https://github.com/nelson-hernandez47/nelson-hernandez47.github.io
         aria-label: Source code for this site on GitHub
 
 format:

@@ -1,16 +1,26 @@
 ---
 title: "Pedestrian and Vehicular Police Stops"
-execute:
-  warning: false
-  message: false
+description: |
+  How the share of police stops that were pedestrian stops changed by year and by hour of the day in Los Angeles, New Orleans, and Oakland, using SQL.
+author: Nelson Hernandez
+date: December 5, 2026
 format:
   html:
     code-fold: true
+execute:
+  warning: false
+  message: false
 ---
 
-For this project I use SQL to compare pedestrian stops and vehicular stops made by three city police departments in the Stanford Open Policing Project: Los Angeles, New Orleans, and Oakland. For each city, I calculate the percentage of recorded stops that were pedestrian stops. I first do so for each year and then for each hour of the day. The yearly view shows whether pedestrian stops became more or less common relative to vehicle stops over time, and the hourly view shows whether pedestrian stops make up a larger share of police stops at certain times of day. All of the data wrangling is done in SQL, and R is only used to connect to the database and draw the plots.
+## Introduction
+
+The Stanford Open Policing Project gathers records of police stops from law enforcement agencies across the United States and puts them into a common format, and its researchers have used these records to study racial disparities in police stops (Pierson et al., 2020). Each record is one stop, with information such as its date, time, and location and, for some agencies, whether it was a pedestrian stop or a vehicular (traffic) stop. I work with the project's data for three city police departments, Los Angeles, New Orleans, and Oakland, which are stored as one table per city in a MariaDB database.
+
+In this project I ask how common pedestrian stops are compared with vehicle stops in these three cities, and how that changes over the years and over the hours of the day. All of the data wrangling is done in SQL, and R is only used to connect to the database and draw the plots.
 
 ```{r}
+#| label: setup
+
 library(tidyverse)
 
 Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
@@ -32,6 +42,8 @@ city_colors <- c(
 ```
 
 ## Pedestrian stops over the years
+
+First, for each city, I calculate the percentage of recorded stops in each year that were pedestrian stops. This shows whether pedestrian stops became more or less common relative to vehicle stops over time. I keep only stops labeled vehicular or pedestrian, so `AVG(type = 'pedestrian')` gives the share of pedestrian stops (the comparison is 1 for a pedestrian stop and 0 for a vehicular one), and I drop years with fewer than 1,000 stops. `UNION` stacks the three cities' results into one data frame, which I plot in @fig-by-year.
 
 ```{sql}
 --| connection: con_traffic
@@ -72,6 +84,10 @@ ORDER BY city, stop_year;
 ```
 
 ```{r}
+#| label: fig-by-year
+#| fig-cap: "Percentage of police stops that were pedestrian stops in each year, for Los Angeles, New Orleans, and Oakland. Only stops recorded as vehicular or pedestrian are counted, and years with fewer than 1,000 such stops are left out."
+#| fig-alt: "Line chart of the percentage of stops that were pedestrian stops by year for three cities. New Orleans falls from about 37% in 2010 to about 9% in 2018, Los Angeles stays around 24 to 26% after 2012, and Oakland jumps from 0% to about 12% in 2016."
+
 ggplot(ped_by_year, aes(x = stop_year, y = pct_pedestrian,
                         color = city, shape = city)) +
   geom_line(linewidth = 0.8) +
@@ -83,14 +99,17 @@ ggplot(ped_by_year, aes(x = stop_year, y = pct_pedestrian,
     x = "Year",
     y = "Pedestrian stops percentage",
     color = "City",
-    shape = "City"
+    shape = "City",
+    caption = "Data: Stanford Open Policing Project"
   ) +
   theme_minimal()
 ```
 
-Each line shows one city, and each point is the percentage of that year's stops that were pedestrian stops. Stops with no recorded stop type are left out, and years with fewer than 1,000 stops are dropped too. New Orleans had the highest share of pedestrian stops in 2010, at about 37%, but that share fell in almost every year after, down to about 9% in 2018. Los Angeles went the other way, rising from about 20% in 2010 to about 25% by 2012 and then holding steady between 24% and 26%, which made it the city with the highest share from 2012 on. Oakland sits at 0% from 2013 to 2015 and then jumps to about 12% in 2016 and 2017, which probably reflects a change in how Oakland recorded the type of stop rather than a real change in policing, since that change is very drastic.
+Each line shows one city, and each point is the percentage of that year's stops that were pedestrian stops. New Orleans had the highest share of pedestrian stops in 2010, at about 37%, but that share fell in almost every year after, down to about 9% in 2018. Los Angeles went the other way, rising from about 20% in 2010 to about 25% by 2012 and then holding steady between 24% and 26%, which made it the city with the highest share from 2012 on. Oakland sits at 0% from 2013 to 2015 and then jumps to about 12% in 2016 and 2017, which probably reflects a change in how Oakland recorded the type of stop rather than a real change in policing, since that change is very drastic.
 
 ## Pedestrian stops by hour of the day
+
+Next, I calculate the same percentage for each hour of the day, with all years combined. This shows whether pedestrian stops make up a larger share of police stops at certain times of day. The query is the same as before, except that `HOUR(time)` replaces `YEAR(date)`, and the results are plotted in @fig-by-hour.
 
 ```{sql}
 --| connection: con_traffic
@@ -128,6 +147,10 @@ ORDER BY city, stop_hour;
 ```
 
 ```{r}
+#| label: fig-by-hour
+#| fig-cap: "Percentage of police stops that were pedestrian stops in each hour of the day, with all years combined, for Los Angeles, New Orleans, and Oakland. Hour 0 is midnight and hour 12 is noon."
+#| fig-alt: "Line chart of the percentage of stops that were pedestrian stops by hour of the day for three cities. Los Angeles is highest at every hour and peaks at about 37% at 6 AM, and the share falls sharply in the early morning in all three cities."
+
 ggplot(ped_by_hour, aes(x = stop_hour, y = pct_pedestrian,
                         color = city, shape = city)) +
   geom_line(linewidth = 0.8) +
@@ -139,7 +162,8 @@ ggplot(ped_by_hour, aes(x = stop_hour, y = pct_pedestrian,
     x = "Hour of day (0 = midnight, 12 = noon)",
     y = "Pedestrian stops percentage",
     color = "City",
-    shape = "City"
+    shape = "City",
+    caption = "Data: Stanford Open Policing Project"
   ) +
   theme_minimal()
 ```
@@ -147,6 +171,8 @@ ggplot(ped_by_hour, aes(x = stop_hour, y = pct_pedestrian,
 Each line again shows one city, but now the x-axis is the hour of the day when the stop happened, from 0 (midnight) to 23 (11 PM), with all the years combined. A point that sits higher than the rest of its line means pedestrian stops make up an unusually large share of that city's stops during that hour, and a lower point means vehicle stops dominate. Los Angeles has the highest share of pedestrian stops at every hour, with its largest shares overnight and in the evening and a peak of about 37% at 6 AM. Oakland also peaks at 6 AM, at about 21%, but stays at or below about 10% for most of the rest of the day, partly because its 2013 to 2015 stops, which have no recorded pedestrian stops, are included here. New Orleans is highest around 3 to 4 AM, at about 25%, and again late in the evening. In all three cities the share falls sharply in the early morning, and Los Angeles and New Orleans both reach their lowest share at 8 AM, about 15% and 11%.
 
 ```{r}
+#| label: disconnect
+
 DBI::dbDisconnect(con_traffic)
 ```
 
@@ -158,4 +184,4 @@ I queried three tables from the traffic database (Los Angeles, New Orleans, and 
 
 The data come from the Stanford Open Policing Project (<https://openpolicing.stanford.edu/data/>), which is described in:
 
-Pierson, Emma, Camelia Simoiu, Jan Overgoor, Sam Corbett-Davies, Daniel Jenson, Amy Shoemaker, Vignesh Ramachandran, Phoebe Barghouty, Cheryl Phillips, Ravi Shroff, and Sharad Goel. 2020. "A Large-Scale Analysis of Racial Disparities in Police Stops Across the United States." Nature Human Behaviour 4 (7): 736–745. <https://doi.org/10.1038/s41562-020-0858-1>
+Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson, D., Shoemaker, A., Ramachandran, V., Barghouty, P., Phillips, C., Shroff, R., & Goel, S. (2020). A large-scale analysis of racial disparities in police stops across the United States. Nature Human Behaviour, 4(7), 736–745. <https://doi.org/10.1038/s41562-020-0858-1>

@@ -8,7 +8,7 @@
 
 <meta name="author" content="Nelson Hernandez">
 <meta name="dcterms.date" content="2026-11-05">
-<meta name="description" content="A permutation test of whether episodes of The Office written by cast members were rated higher on IMDb than episodes written by everyone else.">
+<meta name="description" content="Permutation tests of whether episodes of The Office written by cast members were rated higher on IMDb than episodes written by everyone else.">
 
 <title>The Office Writers – Nelson Hernandez</title>
 <style>
@@ -301,10 +301,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span class="menu-text">Home</span></a>
   </li>  
   <li class="nav-item dropdown ">
-    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-data-viz" role="link" data-bs-toggle="dropdown" aria-expanded="false">
- <span class="menu-text">Data Viz</span>
+    <a class="nav-link dropdown-toggle" href="#" id="nav-menu-projects" role="link" data-bs-toggle="dropdown" aria-expanded="false">
+ <span class="menu-text">Projects</span>
     </a>
-    <ul class="dropdown-menu" aria-labelledby="nav-menu-data-viz">    
+    <ul class="dropdown-menu" aria-labelledby="nav-menu-projects">    
         <li>
     <a class="dropdown-item" href="./palmtrees.html">
  <span class="dropdown-text">Palm Trees</span></a>
@@ -321,6 +321,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <a class="dropdown-item" href="./officewriters.html">
  <span class="dropdown-text">The Office Writers</span></a>
   </li>  
+        <li>
+    <a class="dropdown-item" href="./traffic-stops.html">
+ <span class="dropdown-text">Traffic Stops</span></a>
+  </li>  
     </ul>
   </li>
   <li class="nav-item">
@@ -330,7 +334,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ul>
             <ul class="navbar-nav navbar-nav-scroll ms-auto">
   <li class="nav-item compact">
-    <a class="nav-link" href="https://github.com/nelson-hernandez47/ds002-website"> <i class="bi bi-github" role="img" aria-label="Source code for this site on GitHub">
+    <a class="nav-link" href="https://github.com/nelson-hernandez47/nelson-hernandez47.github.io"> <i class="bi bi-github" role="img" aria-label="Source code for this site on GitHub">
 </i> 
 <span class="menu-text"></span></a>
   </li>  
@@ -354,8 +358,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   <li><a href="#what-i-plan-to-do" id="toc-what-i-plan-to-do" class="nav-link active" data-scroll-target="#what-i-plan-to-do">What I plan to do</a></li>
   <li><a href="#background-and-research-question" id="toc-background-and-research-question" class="nav-link" data-scroll-target="#background-and-research-question">Background and research question</a></li>
   <li><a href="#the-data" id="toc-the-data" class="nav-link" data-scroll-target="#the-data">The data</a></li>
-  <li><a href="#a-first-look-at-the-original-data" id="toc-a-first-look-at-the-original-data" class="nav-link" data-scroll-target="#a-first-look-at-the-original-data">A first look at the original data</a></li>
-  <li><a href="#is-it-just-the-seasons" id="toc-is-it-just-the-seasons" class="nav-link" data-scroll-target="#is-it-just-the-seasons">Is it just the seasons?</a></li>
+  <li><a href="#a-first-look-at-the-data" id="toc-a-first-look-at-the-data" class="nav-link" data-scroll-target="#a-first-look-at-the-data">A first look at the data</a></li>
+  <li><a href="#does-the-season-matter" id="toc-does-the-season-matter" class="nav-link" data-scroll-target="#does-the-season-matter">Does the season matter?</a></li>
   <li><a href="#the-simulation" id="toc-the-simulation" class="nav-link" data-scroll-target="#the-simulation">The simulation</a></li>
   <li><a href="#results" id="toc-results" class="nav-link" data-scroll-target="#results">Results</a></li>
   <li><a href="#conclusion" id="toc-conclusion" class="nav-link" data-scroll-target="#conclusion">Conclusion</a></li>
@@ -375,7 +379,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <div>
   <div class="description">
-    <p>A permutation test of whether episodes of The Office written by cast members were rated higher on IMDb than episodes written by everyone else.</p>
+    <p>Permutation tests of whether episodes of The Office written by cast members were rated higher on IMDb than episodes written by everyone else.</p>
   </div>
 </div>
 
@@ -406,7 +410,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <section id="what-i-plan-to-do" class="level2">
 <h2 class="anchored" data-anchor-id="what-i-plan-to-do">What I plan to do</h2>
-<p>One of my favorite fun facts is that several of the people who wrote episodes of The Office were also in the cast! In this project I test whether the episodes they wrote were rated higher on IMDb than episodes written by everyone else, by more than we would expect if the writer had nothing to do with the rating. I write a function that randomly shuffles which episodes count as “actor-writer” episodes and recomputes the gap in mean rating, and then I use <code>map_dbl()</code> to repeat that shuffle 5,000 times to see what gaps chance alone produces. Because the actor-writers wrote most of their episodes in the early seasons, which were rated higher on average than the later ones, I also run a second version of the test that only shuffles episodes within the same season.</p>
+<p>One of my favorite fun facts is that several of the people who wrote episodes of The Office were also in the cast! In this project I compare the IMDb ratings of the episodes they wrote with the ratings of episodes written by everyone else. Because the data include every episode of the show, I can describe that difference directly. I then use a permutation test to ask whether the difference is larger than what we would expect if the writer had nothing to do with the rating. I write a function that randomly shuffles which episodes count as “actor-writer” episodes and recomputes the gap in mean rating, and then I use <code>map_dbl()</code> to repeat that shuffle 5,000 times to see what gaps chance alone produces. The actor-writers wrote more of their episodes in the early seasons, and the early seasons were rated higher on average than the later ones, so I also run a second version of the test that only compares episodes with other episodes from the same season.</p>
 </section>
 <section id="background-and-research-question" class="level2">
 <h2 class="anchored" data-anchor-id="background-and-research-question">Background and research question</h2>
@@ -418,9 +422,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <li>Michael Schur, who played Mose Schrute, Dwight’s cousin</li>
 <li>Steve Carell, who played Michael Scott</li>
 </ul>
-<p>For the sake fo this project, I call these five the actor-writers. Additionally, I only count writers who played a main or recurring character, not writers who showed up once as a guest.</p>
+<p>For the sake of this project, I call these five the actor-writers. Additionally, I only count writers who played a main or recurring character, not writers who showed up once as a guest.</p>
 <p>This question came to my mind because an actor-writer knows the characters from the inside. They perform in the scenes, they know what the other actors do well, and they have a personal stake in how the show turns out. I believe that if that inside knowledge makes for better episodes, their episodes should be rated higher. However, every script on a show like this gets rewritten by the whole writers’ room, so the name in the credits might not matter at all.</p>
-<p>This is my research question: Do episodes of The Office written by an actor-writer have a higher mean IMDb rating than episodes written by other writers?</p>
+<p>This is my research question: Do episodes of The Office written by an actor-writer have a higher mean IMDb rating than episodes written by other writers, by more than random assignment of writers to episodes would produce?</p>
 <p>The variables I use are:</p>
 <ul>
 <li><code>imdb_rating</code>: the episode’s average rating on IMDb, out of 10, based on roughly 1,400 to 7,900 user votes per episode</li>
@@ -431,6 +435,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="the-data" class="level2">
 <h2 class="anchored" data-anchor-id="the-data">The data</h2>
+<p>I got the data from the schrute R package by Brad Lindblad (Lindblad, n.d.). The idea to use this dataset came from TidyTuesday, which featured the same data on March 17, 2020 (TidyTuesday, 2020). The transcripts were typed up by fans on the Forever Dreaming transcripts site, which the package author scraped. The writer credits come from a table of each episode’s credited writers and directors that the package author added, and the IMDb ratings are averages of votes by IMDb users, which TidyTuesday collected from data.world in 2020 and the package joined onto the transcripts.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -443,6 +448,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>office <span class="ot">&lt;-</span> schrute<span class="sc">::</span>theoffice</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
+<p>Each row of <code>theoffice</code> is one line of dialogue, so I first collapse the data to one row per episode. It is important to note that two-part episodes, which are some of the most popular, appear as a single episode in this data. To flag the actor-writer episodes, <code>str_split()</code> breaks each writing credit into separate names, and <code>map_lgl()</code> goes through the episodes one at a time and checks whether any of those names is on the actor-writer list. I match full names exactly, so a different writer with the same last name, Warren Lieberstein, is not counted.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -468,24 +474,17 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">writer_type =</span> <span class="fu">if_else</span>(actor_writer, <span class="st">"Actor-writer"</span>, <span class="st">"Other writers"</span>)</span>
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  )</span>
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>aw_by_season <span class="ot">&lt;-</span> episodes <span class="sc">|&gt;</span></span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(season) <span class="sc">|&gt;</span></span>
-<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">aw =</span> <span class="fu">sum</span>(actor_writer), <span class="at">total =</span> <span class="fu">n</span>())</span>
-<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a><span class="co"># single numbers are used in the text</span></span>
-<span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>n_aw <span class="ot">&lt;-</span> episodes <span class="sc">|&gt;</span> <span class="fu">filter</span>(actor_writer) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span>
-<span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a>n_other <span class="ot">&lt;-</span> episodes <span class="sc">|&gt;</span> <span class="fu">filter</span>(<span class="sc">!</span>actor_writer) <span class="sc">|&gt;</span> <span class="fu">nrow</span>()</span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a>s2_aw <span class="ot">&lt;-</span> aw_by_season <span class="sc">|&gt;</span> <span class="fu">filter</span>(season <span class="sc">==</span> <span class="dv">2</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(aw)</span>
-<span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a>s2_total <span class="ot">&lt;-</span> aw_by_season <span class="sc">|&gt;</span> <span class="fu">filter</span>(season <span class="sc">==</span> <span class="dv">2</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(total)</span>
-<span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a>s9_aw <span class="ot">&lt;-</span> aw_by_season <span class="sc">|&gt;</span> <span class="fu">filter</span>(season <span class="sc">==</span> <span class="dv">9</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(aw)</span>
-<span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a>s9_total <span class="ot">&lt;-</span> aw_by_season <span class="sc">|&gt;</span> <span class="fu">filter</span>(season <span class="sc">==</span> <span class="dv">9</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(total)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="co"># number of actor-writer episodes and all episodes in each season</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>aw_by_season <span class="ot">&lt;-</span> episodes <span class="sc">|&gt;</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(season) <span class="sc">|&gt;</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">aw =</span> <span class="fu">sum</span>(actor_writer), <span class="at">total =</span> <span class="fu">n</span>())</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Each row of <code>theoffice</code> is one line of dialogue, so I first collapse the data to one row per episode. It is important to note that two-part episodes, which are some of the most popular, appear as a single episode in this data, which leaves 186 episodes. Of these, 63 were written or co-written by an actor-writer and the other 123 were written by other writers. To flag the actor-writer episodes, <code>str_split()</code> breaks each writing credit into separate names, and <code>map_lgl()</code> goes through the episodes one at a time and checks whether any of those names is on the actor-writer list. I match full names exactly, so a different writer with the same last name, Warren Lieberstein, is not counted.</p>
-<p>Data source: I got the data from the schrute R package by Brad Lindblad (<a href="https://bradlindblad.github.io/schrute/" class="uri">https://bradlindblad.github.io/schrute/</a>), installed from CRAN. The idea for the use of this dataset came from TidyTuesday, as the same data was featured in TidyTuesday on March 17, 2020 (<a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17" class="uri">https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17</a>). As for where the information originally comes from: the transcripts were typed up by fans on the Forever Dreaming transcripts site (<a href="https://transcripts.foreverdreaming.org" class="uri">https://transcripts.foreverdreaming.org</a>), which the package author scraped. The writer credits come from a table of each episode’s credited writers and directors that the package author added, and the IMDb ratings are averages of votes by IMDb users, which TidyTuesday collected from data.world in 2020 and the package joined onto the transcripts.</p>
+<p>This leaves 186 episodes. Of these, 63 were written or co-written by an actor-writer and the other 123 were written by other writers.</p>
 </section>
-<section id="a-first-look-at-the-original-data" class="level2">
-<h2 class="anchored" data-anchor-id="a-first-look-at-the-original-data">A first look at the original data</h2>
+<section id="a-first-look-at-the-data" class="level2">
+<h2 class="anchored" data-anchor-id="a-first-look-at-the-data">A first look at the data</h2>
+<p>To compare the two groups, I first summarize each group’s ratings in <a href="#tbl-summary" class="quarto-xref">Table&nbsp;1</a> and then plot every episode in <a href="#fig-original" class="quarto-xref">Figure&nbsp;1</a>.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -503,24 +502,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a><span class="co"># single numbers used in the text</span></span>
 <span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>mean_aw <span class="ot">&lt;-</span> group_summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(writer_type <span class="sc">==</span> <span class="st">"Actor-writer"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(mean_rating)</span>
 <span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>mean_other <span class="ot">&lt;-</span> group_summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(writer_type <span class="sc">==</span> <span class="st">"Other writers"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(mean_rating)</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>min_aw <span class="ot">&lt;-</span> group_summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(writer_type <span class="sc">==</span> <span class="st">"Actor-writer"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(lowest)</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>min_other <span class="ot">&lt;-</span> group_summary <span class="sc">|&gt;</span> <span class="fu">filter</span>(writer_type <span class="sc">==</span> <span class="st">"Other writers"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(lowest)</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>sd_all <span class="ot">&lt;-</span> episodes <span class="sc">|&gt;</span> <span class="fu">summarize</span>(<span class="at">sd_rating =</span> <span class="fu">sd</span>(imdb_rating)) <span class="sc">|&gt;</span> <span class="fu">pull</span>(sd_rating)</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a><span class="co"># actor-writer mean minus other writers' mean</span></span>
-<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>obs_diff <span class="ot">&lt;-</span> mean_aw <span class="sc">-</span> mean_other</span>
-<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
-<span id="cb3-23"><a href="#cb3-23" aria-hidden="true" tabindex="-1"></a>  group_summary,</span>
-<span id="cb3-24"><a href="#cb3-24" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span>,</span>
-<span id="cb3-25"><a href="#cb3-25" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Episode written by"</span>, <span class="st">"Episodes"</span>, <span class="st">"Mean rating"</span>,</span>
-<span id="cb3-26"><a href="#cb3-26" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Median rating"</span>, <span class="st">"SD"</span>, <span class="st">"Lowest"</span>, <span class="st">"Highest"</span>),</span>
-<span id="cb3-27"><a href="#cb3-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">caption =</span> <span class="st">"IMDb ratings of The Office episodes, by type of writer"</span></span>
-<span id="cb3-28"><a href="#cb3-28" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>sd_all <span class="ot">&lt;-</span> episodes <span class="sc">|&gt;</span> <span class="fu">summarize</span>(<span class="at">sd_rating =</span> <span class="fu">sd</span>(imdb_rating)) <span class="sc">|&gt;</span> <span class="fu">pull</span>(sd_rating)</span>
+<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(</span>
+<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>  group_summary,</span>
+<span id="cb3-19"><a href="#cb3-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb3-20"><a href="#cb3-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Episode written by"</span>, <span class="st">"Episodes"</span>, <span class="st">"Mean rating"</span>,</span>
+<span id="cb3-21"><a href="#cb3-21" aria-hidden="true" tabindex="-1"></a>                <span class="st">"Median rating"</span>, <span class="st">"SD"</span>, <span class="st">"Lowest"</span>, <span class="st">"Highest"</span>)</span>
+<span id="cb3-22"><a href="#cb3-22" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+<div id="tbl-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;1: IMDb ratings of The Office episodes, by type of writer
+</figcaption>
+<div aria-describedby="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<caption>IMDb ratings of The Office episodes, by type of writer</caption>
+<table class="cell caption-top table table-sm table-striped small">
 <colgroup>
 <col style="width: 25%">
 <col style="width: 12%">
@@ -564,6 +562,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 </div>
 </div>
+</figure>
+</div>
+</div>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -587,24 +588,24 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb4-18"><a href="#cb4-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-original" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Box plots with jittered points comparing IMDb ratings of episodes written by actor-writers and episodes written by other writers. The actor-writer group sits higher." width="672">
+<div id="fig-original" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Box plots with jittered points comparing IMDb ratings of episodes written by actor-writers and episodes written by other writers. The actor-writer group sits higher.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-original-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="officewriters_files/figure-html/fig-original-1.png" id="fig-original" class="img-fluid figure-img" alt="Box plots with jittered points comparing IMDb ratings of episodes written by actor-writers and episodes written by other writers. The actor-writer group sits higher." width="672">
+<img src="officewriters_files/figure-html/fig-original-1.png" class="img-fluid figure-img" alt="Box plots with jittered points comparing IMDb ratings of episodes written by actor-writers and episodes written by other writers. The actor-writer group sits higher." width="672">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-original-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;1
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-original-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;1: IMDb ratings of episodes written by actor-writers and by other writers. Each dot is one episode, each box shows the middle half of a group’s ratings, and the black diamond marks each group’s mean.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>The table gives summary statistics for each group, and the plot shows every episode behind them. Each dot is one episode, and the box shows the middle half of each group’s ratings. The black diamonds mark the group means: 8.46 for actor-writer episodes and 8.14 for episodes by other writers, a gap of 0.31 points. The whole actor-writer box sits a little higher, and the spread is narrower: their lowest-rated episode scores 7.5, while episodes by other writers go as low as 6.7. None of the ten lowest-rated episodes of the series were written by an actor-writer.</p>
-<p>A gap of 0.31 might sound small, but most episodes of this show are rated between about 7.5 and 9 (we have to keep in mind that this is an extremely popular TV show), so it is a bit more than half of a standard deviation of the ratings (0.58 SD). The question for the simulation is whether a gap this big could easily happen by chance.</p>
+<p>The black diamonds mark the group means: 8.46 for actor-writer episodes and 8.14 for episodes by other writers, a gap of 0.31 points. The whole actor-writer box sits a little higher, and the spread is narrower: their lowest-rated episode scores 7.5, while episodes by other writers go as low as 6.7. None of the ten lowest-rated episodes of the series were written by an actor-writer.</p>
+<p>Because these are all of the show’s episodes, not a sample, this gap is not an estimate of something unknown: actor-writer episodes simply do have a higher mean IMDb rating than other episodes. A gap of 0.31 might sound small, but most episodes of this show are rated between about 7.5 and 9 (we have to keep in mind that this is an extremely popular TV show), so it is a bit more than half of a standard deviation of the ratings (0.58 SD). The rest of this page asks whether a gap this big is larger than what random assignment of the actor-writer label would produce.</p>
 </section>
-<section id="is-it-just-the-seasons" class="level2">
-<h2 class="anchored" data-anchor-id="is-it-just-the-seasons">Is it just the seasons?</h2>
-<p>In <a href="./theoffice.html">my earlier page on The Office</a> I found that the show was rated lower in its last seasons. That matters here, because the actor-writers did not write evenly across the show’s run.</p>
+<section id="does-the-season-matter" class="level2">
+<h2 class="anchored" data-anchor-id="does-the-season-matter">Does the season matter?</h2>
+<p>In <a href="./theoffice.html">my earlier page on The Office</a> I found that the show was rated lower in its last seasons. That matters here, because the actor-writers did not write evenly across the show’s run. To check, <a href="#fig-seasons" class="quarto-xref">Figure&nbsp;2</a> shows each group’s mean rating in every season, with the size of each point showing how many episodes the group has in that season.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
@@ -631,56 +632,73 @@ Figure&nbsp;1
 <span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"bottom"</span>, <span class="at">legend.box =</span> <span class="st">"vertical"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-seasons" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of mean IMDb rating by season for actor-writer episodes and other episodes, with point size showing the number of episodes. Actor-writer points shrink in later seasons." width="768">
+<div id="fig-seasons" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Line chart of mean IMDb rating by season for actor-writer episodes and other episodes, with point size showing the number of episodes. Actor-writer points shrink in later seasons.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-seasons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="officewriters_files/figure-html/fig-seasons-1.png" id="fig-seasons" class="img-fluid figure-img" alt="Line chart of mean IMDb rating by season for actor-writer episodes and other episodes, with point size showing the number of episodes. Actor-writer points shrink in later seasons." width="768">
+<img src="officewriters_files/figure-html/fig-seasons-1.png" class="img-fluid figure-img" alt="Line chart of mean IMDb rating by season for actor-writer episodes and other episodes, with point size showing the number of episodes. Actor-writer points shrink in later seasons." width="768">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-seasons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;2
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-seasons-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;2: Mean IMDb rating of each season’s episodes, split by type of writer. Point size shows the number of episodes in each group and season.
 </figcaption>
 </figure>
 </div>
 </div>
 </div>
-<p>Each point is the mean rating of one group in one season, and bigger points mean more episodes. Two things stand out. First, the orange points get smaller over time: actor-writers wrote 13 of the 22 episodes in Season 2 but only 1 of the 23 in Season 9. Second, both lines are at their lowest in Seasons 8 and 9. So part of the overall gap could just be timing, as the actor-writers wrote more of the strong early seasons and fewer of the weaker late ones.</p>
-<p>Nonetheless, the season-by-season comparison shows that timing is not the whole story. In the first four seasons the two groups are within 0.2 points of each other, but from Season 5 to Season 8 the actor-writer episodes are rated between about 0.1 and 0.5 points higher than other episodes from the same season (Season 9 has only one actor-writer episode, so that point says very little). To separate the writer from the timing, I run the test two ways.</p>
+<p>Each point is the mean rating of one group in one season, and bigger points mean more episodes. Two things stand out. First, the orange points get smaller over time: actor-writers wrote 13 of the 22 episodes in Season 2 but only 1 of the 23 in Season 9. Second, both lines are at their lowest in Seasons 8 and 9. So the overall gap mixes two things: differences between the groups within the same season, and the fact that actor-writer episodes are concentrated in the higher-rated early seasons.</p>
+<p>Within seasons, the picture is mixed. In the first four seasons the two groups are within 0.2 points of each other, and from Season 5 to Season 8 the actor-writer episodes are rated between about 0.1 and 0.5 points higher than other episodes from the same season. In Season 9, the only actor-writer episode is rated about half a point lower than the other Season 9 episodes. To look at the writer label with and without the season in the picture, I run the test two ways.</p>
 </section>
 <section id="the-simulation" class="level2">
 <h2 class="anchored" data-anchor-id="the-simulation">The simulation</h2>
-<p>The hypotheses are:</p>
+<p>Since I have every episode, I am not using a sample to learn about a larger population. Instead, I think of each episode’s rating as the outcome of a random process that involves many things, such as the storyline, how well the acting went, and who wrote the script. The test asks whether the writer part of that process is associated with higher ratings. The hypotheses are:</p>
 <ul>
-<li>Null hypothesis: whether an actor-writer wrote an episode has nothing to do with its IMDb rating. Any gap between the two groups comes from which episodes happened to land in which group.</li>
-<li>Alternative hypothesis: episodes written by actor-writers have a higher mean IMDb rating than episodes written by other writers.</li>
+<li>Null hypothesis: in the process that produces an episode’s IMDb rating, being written by an actor-writer is not associated with the rating. Any gap between the two groups comes from which episodes happened to get the actor-writer label.</li>
+<li>Alternative hypothesis: being written by an actor-writer is associated with a higher IMDb rating.</li>
 </ul>
-<p>The test statistic is the mean rating of actor-writer episodes minus the mean rating of other episodes. In the real data it is 0.312. I use a one-sided test because the research question asks whether actor-writer episodes are rated higher.</p>
-<p>The logic of a permutation test is this: if the null hypothesis is true, the “actor-writer” label is just a tag that could have been attached to any 63 of the episodes. So I keep every episode’s rating exactly as it is, shuffle the labels, and recompute the gap. Doing that thousands of times shows the range of gaps we would see if nothing were going on.</p>
+<p>I use a different test statistic for each version of the test:</p>
+<ul>
+<li>Across all episodes: the mean rating of actor-writer episodes minus the mean rating of other episodes.</li>
+<li>Within seasons: for each season, the mean rating of its actor-writer episodes minus the mean rating of its other episodes, averaged over the nine seasons. Every episode is only compared with episodes from its own season, so the season an episode aired in can’t create a gap.</li>
+</ul>
+<p>I use one-sided tests because the research question asks whether actor-writer episodes are rated higher.</p>
+<p>The logic of a permutation test is this: if the null hypothesis is true, the “actor-writer” label is just a tag that could have been attached to any 63 of the episodes. So I keep every episode’s rating exactly as it is, shuffle the labels, and recompute the test statistic. Doing that thousands of times shows the range of values we would see if the label had nothing to do with the rating.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One shuffle: randomly reassign the actor-writer labels, then return the new</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># difference in mean rating (actor-writer minus other writers).</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># rep is only a counter so that the function can be used inside map_dbl().</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>perm_diff <span class="ot">&lt;-</span> <span class="cf">function</span>(rep, data, <span class="at">within_season =</span> <span class="cn">FALSE</span>) {</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (within_season) {</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    data <span class="ot">&lt;-</span> <span class="fu">group_by</span>(data, season)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">|&gt;</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">actor_writer =</span> <span class="fu">sample</span>(actor_writer)) <span class="sc">|&gt;</span></span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">ungroup</span>() <span class="sc">|&gt;</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(actor_writer) <span class="sc">|&gt;</span></span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">mean_rating =</span> <span class="fu">mean</span>(imdb_rating)) <span class="sc">|&gt;</span></span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>    <span class="co"># the rows are FALSE then TRUE, so diff() gives actor-writer minus other writers</span></span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">diff =</span> <span class="fu">diff</span>(mean_rating)) <span class="sc">|&gt;</span></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pull</span>(diff)</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Difference in mean rating: actor-writer episodes minus other episodes.</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="co"># If the data are grouped by season, the difference is found within each</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="co"># season and then averaged over the seasons.</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>rating_gap <span class="ot">&lt;-</span> <span class="cf">function</span>(data) {</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">|&gt;</span></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(actor_writer, <span class="at">.add =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">mean_rating =</span> <span class="fu">mean</span>(imdb_rating), <span class="at">.groups =</span> <span class="st">"drop_last"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="co"># the rows are FALSE then TRUE, so diff() gives actor-writer minus other writers</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">gap =</span> <span class="fu">diff</span>(mean_rating), <span class="at">.groups =</span> <span class="st">"drop"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarize</span>(<span class="at">gap =</span> <span class="fu">mean</span>(gap)) <span class="sc">|&gt;</span></span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">pull</span>(gap)</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="co"># One shuffle: randomly reassign the actor-writer labels (only within each</span></span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="co"># season if within_season = TRUE), then return the gap for the shuffled labels.</span></span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="co"># rep is only a counter so that the function can be used inside map_dbl().</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>perm_gap <span class="ot">&lt;-</span> <span class="cf">function</span>(rep, data, <span class="at">within_season =</span> <span class="cn">FALSE</span>) {</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (within_season) {</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>    data <span class="ot">&lt;-</span> <span class="fu">group_by</span>(data, season)</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>  data <span class="sc">|&gt;</span></span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">actor_writer =</span> <span class="fu">sample</span>(actor_writer)) <span class="sc">|&gt;</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">rating_gap</span>()</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a><span class="co"># the test statistics for the real data</span></span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>obs_gap <span class="ot">&lt;-</span> <span class="fu">rating_gap</span>(episodes)</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>obs_within <span class="ot">&lt;-</span> episodes <span class="sc">|&gt;</span> <span class="fu">group_by</span>(season) <span class="sc">|&gt;</span> <span class="fu">rating_gap</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>What the function does: <code>perm_diff()</code> performs one shuffle. It takes the episode data, uses <code>sample()</code> to randomly reorder the <code>actor_writer</code> column, so that 63 randomly chosen episodes get labeled as actor-writer episodes. Then <code>group_by()</code> and <code>summarize()</code> find the mean rating of each shuffled group, and <code>pull()</code> returns the difference between them. Its first argument, <code>rep</code>, is not used inside the function. Instead, it is only there so I can hand the function the numbers 1 to 5,000 with <code>map_dbl()</code>.</p>
-<p>The <code>within_season</code> argument controls which kind of shuffle happens:</p>
+<p>What the functions do: <code>rating_gap()</code> computes the test statistic. It uses <code>group_by()</code> and <code>summarize()</code> to find the mean rating of each group, and <code>diff()</code> to subtract the other writers’ mean from the actor-writers’ mean. If the data are already grouped by season, <code>.add = TRUE</code> adds the actor-writer grouping on top of the season grouping, so the gap is found within every season and the last <code>summarize()</code> averages the nine gaps. If the data are not grouped, there is only one gap, and averaging leaves it unchanged. On the real data, the overall gap is 0.312 and the average within-season gap is 0.117.</p>
+<p><code>perm_gap()</code> performs one shuffle. It uses <code>sample()</code> to randomly reorder the <code>actor_writer</code> column and then hands the shuffled data to <code>rating_gap()</code>. Its first argument, <code>rep</code>, is not used inside the function. Instead, it is only there so I can hand the function the numbers 1 to 5,000 with <code>map_dbl()</code>. The <code>within_season</code> argument controls which kind of shuffle happens:</p>
 <ul>
-<li>With <code>within_season = FALSE</code> (the default), the labels are shuffled across all 186 episodes. This simulates a world where the writer has nothing to do with the rating.</li>
-<li>With <code>within_season = TRUE</code>, the data is grouped by season first, so labels only move between episodes from the same season. Every season keeps its real number of actor-writer episodes (for example, 13 in Season 2 and 1 in Season 9). This simulates a world where the writer has nothing to do with the rating within a season, but the actor-writers still wrote mostly in the early seasons. That gives a fairer comparison, because it builds the timing effect into the null distribution.</li>
+<li>With <code>within_season = FALSE</code> (the default), the labels are shuffled across all 186 episodes, and the function returns the overall gap. This simulates a world where the writer has nothing to do with the rating.</li>
+<li>With <code>within_season = TRUE</code>, the data are grouped by season first, so labels only move between episodes from the same season, and the function returns the average within-season gap. Every season keeps its real number of actor-writer episodes (for example, 13 in Season 2 and 1 in Season 9). This simulates a world where, within each season, the writer has nothing to do with the rating.</li>
 </ul>
 <div class="cell">
 <details class="code-fold">
@@ -688,81 +706,95 @@ Figure&nbsp;2
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">47</span>)</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>reps <span class="ot">&lt;-</span> <span class="dv">5000</span></span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># map_dbl() calls perm_diff() once for each number in 1:reps</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co"># and collects the shuffled gaps into one numeric vector</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>null_dist <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">shuffle =</span> <span class="fu">rep</span>(<span class="fu">c</span>(<span class="st">"Shuffled across all episodes"</span>, <span class="st">"Shuffled within each season"</span>),</span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>                <span class="at">each =</span> reps),</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">diff =</span> <span class="fu">c</span>(</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="fu">map_dbl</span>(<span class="dv">1</span><span class="sc">:</span>reps, perm_diff, <span class="at">data =</span> episodes),</span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="fu">map_dbl</span>(<span class="dv">1</span><span class="sc">:</span>reps, perm_diff, <span class="at">data =</span> episodes, <span class="at">within_season =</span> <span class="cn">TRUE</span>)</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> null_dist <span class="sc">|&gt;</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(shuffle) <span class="sc">|&gt;</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="at">null_mean =</span> <span class="fu">mean</span>(diff),</span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    <span class="co"># rounding makes exact ties with the real gap count, despite tiny computer rounding errors</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">as_big =</span> <span class="fu">sum</span>(<span class="fu">round</span>(diff, <span class="dv">6</span>) <span class="sc">&gt;=</span> <span class="fu">round</span>(obs_diff, <span class="dv">6</span>)),</span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_value =</span> as_big <span class="sc">/</span> reps</span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a><span class="co"># single numbers used in the text</span></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>big_all <span class="ot">&lt;-</span> results <span class="sc">|&gt;</span> <span class="fu">filter</span>(shuffle <span class="sc">==</span> <span class="st">"Shuffled across all episodes"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(as_big)</span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>p_all <span class="ot">&lt;-</span> results <span class="sc">|&gt;</span> <span class="fu">filter</span>(shuffle <span class="sc">==</span> <span class="st">"Shuffled across all episodes"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(p_value)</span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>null_mean_season <span class="ot">&lt;-</span> results <span class="sc">|&gt;</span> <span class="fu">filter</span>(shuffle <span class="sc">==</span> <span class="st">"Shuffled within each season"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(null_mean)</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>big_season <span class="ot">&lt;-</span> results <span class="sc">|&gt;</span> <span class="fu">filter</span>(shuffle <span class="sc">==</span> <span class="st">"Shuffled within each season"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(as_big)</span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>p_season <span class="ot">&lt;-</span> results <span class="sc">|&gt;</span> <span class="fu">filter</span>(shuffle <span class="sc">==</span> <span class="st">"Shuffled within each season"</span>) <span class="sc">|&gt;</span> <span class="fu">pull</span>(p_value)</span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a><span class="co"># report "less than 1/reps" if no shuffle reached the real gap</span></span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>format_p <span class="ot">&lt;-</span> <span class="cf">function</span>(p) {</span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (p <span class="sc">==</span> <span class="dv">0</span>) {</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_c</span>(<span class="st">"less than "</span>, <span class="fu">format</span>(<span class="dv">1</span> <span class="sc">/</span> reps, <span class="at">scientific =</span> <span class="cn">FALSE</span>))</span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>    <span class="fu">format</span>(<span class="fu">round</span>(p, <span class="dv">4</span>), <span class="at">nsmall =</span> <span class="dv">4</span>, <span class="at">scientific =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>  }</span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>across_label <span class="ot">&lt;-</span> <span class="st">"Shuffled across all episodes (overall gap)"</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>within_label <span class="ot">&lt;-</span> <span class="st">"Shuffled within each season (average within-season gap)"</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>shuffle_types <span class="ot">&lt;-</span> <span class="fu">c</span>(across_label, within_label)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="co"># map_dbl() calls perm_gap() once for each number in 1:reps</span></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="co"># and collects the shuffled gaps into one numeric vector</span></span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>null_dist <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">shuffle =</span> <span class="fu">rep</span>(shuffle_types, <span class="at">each =</span> reps),</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">gap =</span> <span class="fu">c</span>(</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">map_dbl</span>(<span class="dv">1</span><span class="sc">:</span>reps, perm_gap, <span class="at">data =</span> episodes),</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">map_dbl</span>(<span class="dv">1</span><span class="sc">:</span>reps, perm_gap, <span class="at">data =</span> episodes, <span class="at">within_season =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>observed <span class="ot">&lt;-</span> <span class="fu">tibble</span>(</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  <span class="at">shuffle =</span> shuffle_types,</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>  <span class="at">observed =</span> <span class="fu">c</span>(obs_gap, obs_within)</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>results <span class="ot">&lt;-</span> null_dist <span class="sc">|&gt;</span></span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(observed, <span class="at">by =</span> <span class="st">"shuffle"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(shuffle) <span class="sc">|&gt;</span></span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">observed =</span> <span class="fu">first</span>(observed),</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">null_mean =</span> <span class="fu">mean</span>(gap),</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    <span class="co"># rounding makes exact ties with the real value count, despite tiny computer rounding errors</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">as_big =</span> <span class="fu">sum</span>(<span class="fu">round</span>(gap, <span class="dv">6</span>) <span class="sc">&gt;=</span> <span class="fu">round</span>(observed, <span class="dv">6</span>)),</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_value =</span> as_big <span class="sc">/</span> reps</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="co"># single numbers used in the text</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>big_all <span class="ot">&lt;-</span> results <span class="sc">|&gt;</span> <span class="fu">filter</span>(shuffle <span class="sc">==</span> across_label) <span class="sc">|&gt;</span> <span class="fu">pull</span>(as_big)</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>p_all <span class="ot">&lt;-</span> results <span class="sc">|&gt;</span> <span class="fu">filter</span>(shuffle <span class="sc">==</span> across_label) <span class="sc">|&gt;</span> <span class="fu">pull</span>(p_value)</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>big_within <span class="ot">&lt;-</span> results <span class="sc">|&gt;</span> <span class="fu">filter</span>(shuffle <span class="sc">==</span> within_label) <span class="sc">|&gt;</span> <span class="fu">pull</span>(as_big)</span>
+<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a>p_within <span class="ot">&lt;-</span> results <span class="sc">|&gt;</span> <span class="fu">filter</span>(shuffle <span class="sc">==</span> within_label) <span class="sc">|&gt;</span> <span class="fu">pull</span>(p_value)</span>
 <span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="co"># write "none" or "only 28" in the text instead of a bare number</span></span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>count_words <span class="ot">&lt;-</span> <span class="cf">function</span>(n) {</span>
-<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (n <span class="sc">==</span> <span class="dv">0</span>) <span class="st">"none"</span> <span class="cf">else</span> <span class="fu">str_c</span>(<span class="st">"only "</span>, n)</span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="co"># middle 95% of the within-season shuffles</span></span>
+<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a>within_range <span class="ot">&lt;-</span> null_dist <span class="sc">|&gt;</span></span>
+<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(shuffle <span class="sc">==</span> within_label) <span class="sc">|&gt;</span></span>
+<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarize</span>(<span class="at">low =</span> <span class="fu">quantile</span>(gap, <span class="fl">0.025</span>), <span class="at">high =</span> <span class="fu">quantile</span>(gap, <span class="fl">0.975</span>))</span>
+<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="co"># report "less than 1/reps" if no shuffle reached the real value</span></span>
+<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>format_p <span class="ot">&lt;-</span> <span class="cf">function</span>(p) {</span>
+<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (p <span class="sc">==</span> <span class="dv">0</span>) {</span>
+<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>    <span class="fu">str_c</span>(<span class="st">"less than "</span>, <span class="fu">format</span>(<span class="dv">1</span> <span class="sc">/</span> reps, <span class="at">scientific =</span> <span class="cn">FALSE</span>))</span>
+<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>    <span class="fu">format</span>(<span class="fu">round</span>(p, <span class="dv">4</span>), <span class="at">nsmall =</span> <span class="dv">4</span>, <span class="at">scientific =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a><span class="co"># write "none" or "only 28" in the text instead of a bare number</span></span>
+<span id="cb7-55"><a href="#cb7-55" aria-hidden="true" tabindex="-1"></a>count_words <span class="ot">&lt;-</span> <span class="cf">function</span>(n) {</span>
+<span id="cb7-56"><a href="#cb7-56" aria-hidden="true" tabindex="-1"></a>  <span class="cf">if</span> (n <span class="sc">==</span> <span class="dv">0</span>) <span class="st">"none"</span> <span class="cf">else</span> <span class="fu">str_c</span>(<span class="st">"only "</span>, n)</span>
+<span id="cb7-57"><a href="#cb7-57" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 </div>
-<p>Why I map the function: one shuffle by itself tells us almost nothing, because it is just one random gap. To see the whole null distribution I need thousands of shuffles. <code>map_dbl(1:reps, perm_diff, data = episodes)</code> calls <code>perm_diff()</code> once for each number from 1 to 5,000 and returns all 5,000 gaps as a numeric vector, with each value being one draw from the null distribution. I do this twice, once for each kind of shuffle, and stack the results into one data frame so I can plot them side by side.</p>
+<p>Why I map the function: one shuffle by itself tells us almost nothing, because it is just one random gap. To see the whole null distribution I need thousands of shuffles. <code>map_dbl(1:reps, perm_gap, data = episodes)</code> calls <code>perm_gap()</code> once for each number from 1 to 5,000 and returns all 5,000 gaps as a numeric vector, with each value being one draw from the null distribution. I do this twice, once for each kind of shuffle, and stack the results into one data frame so I can plot them side by side.</p>
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
+<p><a href="#fig-null" class="quarto-xref">Figure&nbsp;3</a> shows the 5,000 shuffled values of each test statistic, and <a href="#tbl-results" class="quarto-xref">Table&nbsp;2</a> summarizes them.</p>
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(null_dist, <span class="fu">aes</span>(<span class="at">x =</span> diff)) <span class="sc">+</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(null_dist, <span class="fu">aes</span>(<span class="at">x =</span> gap)) <span class="sc">+</span></span>
 <span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_histogram</span>(<span class="at">binwidth =</span> <span class="fl">0.02</span>, <span class="at">fill =</span> <span class="st">"grey70"</span>, <span class="at">color =</span> <span class="st">"white"</span>) <span class="sc">+</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">xintercept =</span> obs_diff, <span class="at">color =</span> <span class="st">"#D55E00"</span>,</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">annotate</span>(<span class="st">"text"</span>, <span class="at">x =</span> obs_diff, <span class="at">y =</span> <span class="cn">Inf</span>, <span class="at">label =</span> <span class="st">"Real gap"</span>,</span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>           <span class="at">color =</span> <span class="st">"#D55E00"</span>, <span class="at">hjust =</span> <span class="fl">1.1</span>, <span class="at">vjust =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_vline</span>(<span class="at">data =</span> observed, <span class="fu">aes</span>(<span class="at">xintercept =</span> observed),</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>             <span class="at">color =</span> <span class="st">"#D55E00"</span>, <span class="at">linewidth =</span> <span class="dv">1</span>, <span class="at">linetype =</span> <span class="st">"dashed"</span>) <span class="sc">+</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_text</span>(<span class="at">data =</span> observed, <span class="fu">aes</span>(<span class="at">x =</span> observed, <span class="at">y =</span> <span class="cn">Inf</span>, <span class="at">label =</span> <span class="st">"Real value"</span>),</span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>            <span class="at">color =</span> <span class="st">"#D55E00"</span>, <span class="at">hjust =</span> <span class="fl">1.1</span>, <span class="at">vjust =</span> <span class="fl">1.5</span>) <span class="sc">+</span></span>
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">facet_wrap</span>(<span class="sc">~</span> shuffle, <span class="at">ncol =</span> <span class="dv">1</span>) <span class="sc">+</span></span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"The real gap is bigger than almost every shuffled gap"</span>,</span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">str_c</span>(<span class="st">"Gaps from "</span>, scales<span class="sc">::</span><span class="fu">comma</span>(reps),</span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>                     <span class="st">" random shuffles of the actor-writer labels; the dashed line is the real gap ("</span>,</span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>                     <span class="fu">round</span>(obs_diff, <span class="dv">2</span>), <span class="st">")"</span>),</span>
-<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Difference in mean IMDb rating (actor-writer minus other writers)"</span>,</span>
-<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Number of shuffles"</span>,</span>
-<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Data: schrute R package"</span></span>
-<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">title =</span> <span class="st">"Shuffled gaps compared with the real gap"</span>,</span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="fu">str_c</span>(scales<span class="sc">::</span><span class="fu">comma</span>(reps),</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>                     <span class="st">" random shuffles of the actor-writer labels for each version of the test"</span>),</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">"Gap in mean IMDb rating (actor-writer minus other writers)"</span>,</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">"Number of shuffles"</span>,</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">"Data: schrute R package"</span></span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_minimal</span>(<span class="at">base_size =</span> <span class="dv">12</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
-<div id="fig-null" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two histograms of 5,000 shuffled differences in mean IMDb rating, one for shuffling across all episodes and one for shuffling within each season, with a dashed line at the real difference far in the right tail of both." width="768">
+<div id="fig-null" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Two histograms of 5,000 shuffled gaps in mean IMDb rating. In the top panel, shuffled across all episodes, the dashed line at the real gap is far in the right tail. In the bottom panel, shuffled within each season, the dashed line at the real average within-season gap is inside the distribution, to the right of center.">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-null-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<img src="officewriters_files/figure-html/fig-null-1.png" id="fig-null" class="img-fluid figure-img" alt="Two histograms of 5,000 shuffled differences in mean IMDb rating, one for shuffling across all episodes and one for shuffling within each season, with a dashed line at the real difference far in the right tail of both." width="768">
+<img src="officewriters_files/figure-html/fig-null-1.png" class="img-fluid figure-img" alt="Two histograms of 5,000 shuffled gaps in mean IMDb rating. In the top panel, shuffled across all episodes, the dashed line at the real gap is far in the right tail. In the bottom panel, shuffled within each season, the dashed line at the real average within-season gap is inside the distribution, to the right of center." width="768">
 </div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig quarto-uncaptioned" id="fig-null-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;3
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-null-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;3: Null distributions from 5,000 shuffles of the actor-writer labels. Top: labels shuffled across all episodes, using the overall gap. Bottom: labels shuffled within each season, using the average within-season gap. The dashed line marks the value in the real data.
 </figcaption>
 </figure>
 </div>
@@ -775,64 +807,76 @@ Figure&nbsp;3
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">p_value =</span> <span class="fu">map_chr</span>(p_value, format_p)) <span class="sc">|&gt;</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(</span>
 <span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">digits =</span> <span class="dv">3</span>,</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Type of shuffle"</span>, <span class="st">"Mean of shuffled gaps"</span>,</span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"Shuffles at least as big as the real gap"</span>, <span class="st">"p-value"</span>),</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">caption =</span> <span class="fu">str_c</span>(<span class="st">"Results of "</span>, scales<span class="sc">::</span><span class="fu">comma</span>(reps), <span class="st">" shuffles of each type"</span>)</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Type of shuffle (test statistic)"</span>, <span class="st">"Real value"</span>, <span class="st">"Mean of shuffled values"</span>,</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>                  <span class="st">"Shuffles at least as big as the real value"</span>, <span class="st">"p-value"</span>)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+<div id="tbl-results" class="cell quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Table&nbsp;2: Results of 5,000 shuffles of each type
+</figcaption>
+<div aria-describedby="tbl-results-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
-<table class="caption-top table table-sm table-striped small">
-<caption>Results of 5,000 shuffles of each type</caption>
+<table class="cell caption-top table table-sm table-striped small">
 <colgroup>
-<col style="width: 26%">
-<col style="width: 20%">
 <col style="width: 37%">
+<col style="width: 7%">
 <col style="width: 15%">
+<col style="width: 28%">
+<col style="width: 11%">
 </colgroup>
 <thead>
 <tr class="header">
-<th style="text-align: left;">Type of shuffle</th>
-<th style="text-align: right;">Mean of shuffled gaps</th>
-<th style="text-align: right;">Shuffles at least as big as the real gap</th>
+<th style="text-align: left;">Type of shuffle (test statistic)</th>
+<th style="text-align: right;">Real value</th>
+<th style="text-align: right;">Mean of shuffled values</th>
+<th style="text-align: right;">Shuffles at least as big as the real value</th>
 <th style="text-align: left;">p-value</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td style="text-align: left;">Shuffled across all episodes</td>
+<td style="text-align: left;">Shuffled across all episodes (overall gap)</td>
+<td style="text-align: right;">0.312</td>
 <td style="text-align: right;">-0.001</td>
 <td style="text-align: right;">0</td>
 <td style="text-align: left;">less than 0.0002</td>
 </tr>
 <tr class="even">
-<td style="text-align: left;">Shuffled within each season</td>
-<td style="text-align: right;">0.157</td>
-<td style="text-align: right;">36</td>
-<td style="text-align: left;">0.0072</td>
+<td style="text-align: left;">Shuffled within each season (average within-season gap)</td>
+<td style="text-align: right;">0.117</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">611</td>
+<td style="text-align: left;">0.1222</td>
 </tr>
 </tbody>
 </table>
 </div>
 </div>
-<p>Each histogram shows the 5,000 gaps from one kind of shuffle, and the dashed orange line marks the real gap of 0.31. The table lists, for each kind of shuffle, the average shuffled gap, how many shuffles produced a gap at least as big as the real one, and the resulting p-value.</p>
-<p>The top panel shuffles the labels across all episodes. It is centered at 0, which is what we expect: when the labels are random, neither group has an advantage. The shuffled gaps almost all stay between -0.2 and 0.2, and none of the 5,000 were at least as large as the real gap, so the p-value is less than 0.0002.</p>
-<p>The bottom panel shuffles only within each season, and it is centered at about 0.16 instead of 0. That is the gap we would expect from timing alone: because the actor-writers wrote more of the higher-rated early seasons, their episodes would average about 0.16 points higher even if, within each season, the label meant nothing. The real gap is about twice that size, and only 36 of the 5,000 within-season shuffles reached it, so the p-value is 0.0072.</p>
+</figure>
+</div>
+</div>
+<p>Each histogram shows the 5,000 values from one kind of shuffle, and the dashed orange line marks the real value. The table lists, for each kind of shuffle, the real value, the average shuffled value, how many shuffles produced a value at least as big as the real one, and the resulting p-value.</p>
+<p>The top panel shuffles the labels across all episodes. It is centered at 0, which is what we expect: when the labels are random, neither group has an advantage. The shuffled gaps almost all stay between -0.2 and 0.2, and none of the 5,000 were at least as large as the real gap of 0.31, so the p-value is less than 0.0002.</p>
+<p>The bottom panel shuffles the labels only within each season and uses the average within-season gap. Because every episode is compared only with episodes from its own season, this distribution is also centered at 0. The real average within-season gap is 0.12 points, much smaller than the overall gap of 0.31, and the middle 95% of the within-season shuffles fall between -0.17 and 0.23. 611 of the 5,000 shuffles (12%) gave an average gap at least as large as the real one, so the p-value is 0.1222. Part of the reason the average is small is Season 9: its only actor-writer episode was rated about half a point below the other Season 9 episodes, and in this average Season 9 counts as much as Season 2, where actor-writers wrote 13 episodes.</p>
 </section>
 <section id="conclusion" class="level2">
 <h2 class="anchored" data-anchor-id="conclusion">Conclusion</h2>
-<p>Both p-values are well below 0.05, so I reject the null hypothesis. Episodes of The Office written by an actor-writer have a higher mean IMDb rating than episodes written by other writers, and the gap is too large to be explained by chance alone, even after accounting for the season each episode aired in. About half of the raw gap of 0.31 points can be explained by timing, but the rest remains when episodes are only compared with other episodes from the same season.</p>
-<p>It is important to be clear about what this result applies to. These 186 episodes are every episode of the show, not a random sample, so the test is not about some larger set of episodes. Instead, it asks whether the link between writer and rating is stronger than random assignment of writers to episodes would produce. The ratings themselves come from IMDb users who chose to rate the episodes, who are probably bigger fans than the average viewer, and the ratings are a snapshot from around 2020. So the conclusion describes how IMDb users rated The Office, not how all viewers felt about it, and it does not tell us anything about actor-writers on other shows.</p>
-<p>The result also does not show that being in the cast made someone a better writer. The writers were not randomly assigned to episodes. Four of the five actor-writers had writing credits starting in the first season, so by the later seasons they were some of the most experienced writers on the show, and they may have been given the episodes that were expected to be big ones, such as the wedding episode “Niagara” or the Season 2 finale “Casino Night.” Experience or episode assignment could explain the gap just as well as acting experience.</p>
+<p>Across all 186 episodes, actor-writer episodes have a higher mean IMDb rating than other episodes, by 0.31 points. Since these are all of the episodes, that is simply a fact about the show. The first permutation test shows that a gap this large almost never appears when the actor-writer label is assigned at random across all episodes (p-value less than 0.0002), so I reject the null hypothesis for that version of the test.</p>
+<p>The within-season version is more cautious. When each episode is compared only with episodes from the same season, the average gap shrinks to 0.12 points, and a gap at least that large came up in about 12% of the shuffles. Since that p-value is above 0.05, I do not reject the null hypothesis for this version: within a season, the data are consistent with the writer label having no association with the rating. Much of the overall gap goes along with the season an episode aired in, since the actor-writers wrote more of the episodes in the early, higher-rated seasons.</p>
+<p>It is important to be clear about what these results apply to. These 186 episodes are every episode of the show, not a random sample, so the tests are not about some larger set of episodes. Instead, they ask whether the link between writer and rating is stronger than random assignment of the actor-writer label would produce, treating each rating as the outcome of a random process. The ratings themselves come from IMDb users who chose to rate the episodes, who are probably bigger fans than the average viewer, and the ratings are a snapshot from around 2020. So the conclusions describe how IMDb users rated The Office, not how all viewers felt about it, and they do not tell us anything about actor-writers on other shows.</p>
+<p>None of this shows that being in the cast made someone a better writer, or that any other single thing caused the gap. The writers were not randomly assigned to episodes, and the actor-writers differ from the other writers in several ways besides being in the cast. Besides writing more of the early episodes, four of the five actor-writers had writing credits from the first season on, so they were among the show’s most experienced writers, and they may have been given episodes that were expected to be big ones, such as the wedding episode “Niagara” or the Season 2 finale “Casino Night.” Season, experience, and episode assignment are all tied up with who wrote an episode, and this analysis can’t separate them.</p>
 </section>
 <section id="what-i-did" class="level2">
 <h2 class="anchored" data-anchor-id="what-i-did">What I did</h2>
-<p>I combined the dialogue-level schrute data into one row per episode and used <code>str_split()</code> with <code>map_lgl()</code> to flag the 63 episodes written by Mindy Kaling, B.J. Novak, Paul Lieberstein, Michael Schur, or Steve Carell. I wrote a function, <code>perm_diff()</code>, that shuffles the actor-writer labels and returns the new gap in mean IMDb rating, and I used <code>map_dbl()</code> to run it 5,000 times across all episodes and 5,000 times within seasons. The real gap of 0.31 points was larger than nearly every shuffled gap in both versions, so I concluded that actor-writer episodes were rated higher than chance would explain. Part of that gap is due to when the actor-writers wrote, and the rest could reflect experience or which episodes they were assigned, not only their acting.</p>
+<p>I combined the dialogue-level schrute data into one row per episode and used <code>str_split()</code> with <code>map_lgl()</code> to flag the 63 episodes written by Mindy Kaling, B.J. Novak, Paul Lieberstein, Michael Schur, or Steve Carell. I wrote a function, <code>rating_gap()</code>, that computes either the overall gap in mean IMDb rating or the average gap within seasons, and a function, <code>perm_gap()</code>, that shuffles the actor-writer labels and returns the new gap. I used <code>map_dbl()</code> to run it 5,000 times across all episodes and 5,000 times within seasons. Across all episodes, the real gap of 0.31 points was larger than nearly every shuffled gap. Within seasons, the average gap of 0.12 points was within the range that random shuffles produce. So actor-writer episodes are rated higher overall, but much of that difference goes along with when the episodes aired, and the rest could also go along with experience or which episodes the actor-writers were assigned.</p>
 </section>
 <section id="sources" class="level2">
 <h2 class="anchored" data-anchor-id="sources">Sources</h2>
 <ul>
-<li>Lindblad, B. schrute: The Entire Transcript from the Office in Tidy Format. R package. <a href="https://bradlindblad.github.io/schrute/" class="uri">https://bradlindblad.github.io/schrute/</a></li>
-<li>TidyTuesday, “The Office - Words and Numbers,” March 17, 2020. <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17" class="uri">https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17</a></li>
+<li>Lindblad, B. (n.d.). schrute: The Entire Transcript from the Office in Tidy Format. R package. <a href="https://bradlindblad.github.io/schrute/" class="uri">https://bradlindblad.github.io/schrute/</a></li>
+<li>TidyTuesday. (2020, March 17). The Office - Words and Numbers. <a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17" class="uri">https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17</a></li>
 <li>Original sources: fan transcripts from Forever Dreaming (<a href="https://transcripts.foreverdreaming.org" class="uri">https://transcripts.foreverdreaming.org</a>) and IMDb user ratings collected through data.world.</li>
 </ul>
 
