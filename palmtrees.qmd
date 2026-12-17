@@ -14,36 +14,94 @@ execute:
 
 ## The data
 
-This analysis uses PalmTraits 1.0, a global database of functional traits for palm species (family Arecaceae) put together by Kissling et al. (2019). I use the version of the data shared by TidyTuesday on March 18, 2025 (R for Data Science Online Learning Community, 2025). Each row is one palm species, and the columns describe its growth form, stem and leaf measurements, and fruit characteristics.
+Palms (the plant family Arecaceae) come in very different sizes: some have no visible stem at all, while others grow into tall canopy trees. In this analysis I ask how the maximum height of palm species differs across the five palm subfamilies.
+
+The data come from PalmTraits 1.0, a database of traits for all of the world's roughly 2,500 palm species (Kissling et al., 2019). W. Daniel Kissling and his colleagues compiled it from more than 130 sources, such as monographs, taxonomic revisions, other scientific articles, herbarium specimens, and specialized websites, so that researchers could study the ecology, biogeography, and evolution of palms and the tropical forests they live in (Kissling et al., 2019). Emil Hvitfeldt put the database into the `palmtrees` R package (Hvitfeldt, n.d.), and I downloaded it from TidyTuesday, which shared it on March 18, 2025 (R for Data Science Online Learning Community, 2025).
 
 ```{r}
 #| label: load-data
 
 library(tidyverse)
+library(knitr)
 
+# read the TidyTuesday copy of PalmTraits 1.0 (one row per palm species)
 palmtrees <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2025/2025-03-18/palmtrees.csv")
 ```
 
+Each row of the data is one palm species, and the columns describe its growth form, stem and leaf measurements, and fruit. I use three of them:
+
+- `spec_name`: the species' scientific name
+- `palm_subfamily`: which of the five palm subfamilies the species belongs to
+- `max_stem_height_m`: the maximum recorded height of the species' stem, in meters
+
+@tbl-palm-preview shows these variables for the first few species in the data, which are listed in alphabetical order.
+
+```{r}
+#| label: tbl-palm-preview
+#| tbl-cap: "The first six species in PalmTraits 1.0 and the three variables used in this analysis"
+
+# show the first rows of the variables I use
+palmtrees |>
+  select(spec_name, palm_subfamily, max_stem_height_m) |>
+  slice_head(n = 6) |>
+  kable(col.names = c("Species", "Subfamily", "Maximum stem height (m)"))
+```
+
+```{r}
+#| label: palm-counts
+
+# count how many species have a usable height
+n_species <- palmtrees |> nrow()
+n_missing <- palmtrees |> filter(is.na(max_stem_height_m)) |> nrow()
+n_zero <- palmtrees |> filter(max_stem_height_m == 0) |> nrow()
+
+# keep only species with a recorded height above 0
+palms_with_height <- palmtrees |>
+  filter(max_stem_height_m > 0, !is.na(palm_subfamily))
+```
+
+The data has `r scales::comma(n_species)` species. Of these, `r n_missing` have no recorded stem height, and `r n_zero` are recorded with a height of 0 because they have no above-ground stem. That leaves `r scales::comma(nrow(palms_with_height))` species with a height above 0. Before comparing subfamilies, @fig-palm-hist shows how these heights are spread out across all species.
+
+```{r}
+#| label: fig-palm-hist
+#| fig-cap: "Maximum stem height of the 1,995 palm species with a recorded height above 0, on a log scale."
+#| fig-alt: "Histogram of the maximum stem height of 1,995 palm species on a log scale from 0.01 to 200 meters. Half of the species reach 7 meters or less, 90% fall between 1 and 33 meters, and a few reach 100 meters or more."
+
+# histogram of heights; the log scale spreads out the many short species
+ggplot(palms_with_height, aes(x = max_stem_height_m)) +
+  geom_histogram(bins = 30, fill = "#cfe3c4", color = "white") +
+  scale_x_log10(labels = scales::label_number()) +
+  labs(
+    title = "Most palm species reach between 1 and 33 meters",
+    x = "Maximum stem height (meters, log scale)",
+    y = "Number of species",
+    caption = "Data: PalmTraits 1.0 (Kissling et al., 2019), via TidyTuesday"
+  ) +
+  theme_minimal()
+```
+
+The heights are very skewed. Half of the species reach 7 meters or less, and 90% fall between 1 and 33 meters, but a few reach 100 meters or more. Because the heights span from a few centimeters to over 100 meters, I use a log scale on the x-axis, where each step of the same length multiplies the height by the same amount.
+
 ## Stem height by subfamily
 
-Palms come in very different sizes: some have no visible stem at all, and others grow into tall canopy trees. To compare the subfamilies, I plot the maximum recorded stem height of every species in @fig-palm-height. I keep only species with a recorded height above 0, since species with no above-ground stem are listed with a height of 0, and I order the subfamilies by their median height. Because heights range from a few centimeters to over 100 meters, the x-axis uses a log scale.
+To compare the subfamilies, @fig-palm-height plots the maximum stem height of every species in each subfamily, with the subfamilies ordered by their median height.
 
 ```{r}
 #| label: fig-palm-height
 #| fig-cap: "Maximum stem height of palm species in each subfamily, on a log scale. Each dot is one species, and each box shows the middle 50% of the species in that subfamily. Subfamilies are ordered by median height."
-#| fig-alt: "Boxplots of maximum stem height in meters, on a log scale, for each palm subfamily, with one dot per species."
+#| fig-alt: "Boxplots of maximum stem height on a log scale for four palm subfamilies, with one dot per species. Arecoideae has the lowest median at 5 meters, followed by Coryphoideae at 8, Ceroxyloideae at 12, and Calamoideae at 15 meters. Calamoideae also has the tallest species, up to 170 meters."
 
-palmtrees |>
-  filter(!is.na(max_stem_height_m), max_stem_height_m > 0, !is.na(palm_subfamily)) |>
+palms_with_height |>
+  # order the subfamilies from the shortest to the tallest median height
   mutate(palm_subfamily = fct_reorder(palm_subfamily, max_stem_height_m, .fun = median)) |>
   ggplot(aes(x = max_stem_height_m, y = palm_subfamily)) +
-  geom_boxplot(outlier.shape = NA, fill = "#cfe3c4") +
-  geom_jitter(height = 0.15, alpha = 0.25, size = 1) +
-  scale_x_log10() +
+  geom_boxplot(outlier.shape = NA, fill = "#cfe3c4") +   # dots below already show outliers
+  geom_jitter(height = 0.15, alpha = 0.25, size = 1) +   # one dot per species
+  scale_x_log10(labels = scales::label_number()) +
   labs(
     title = "Maximum stem height of palm species, by subfamily",
     x = "Maximum stem height (meters, log scale)",
-    y = NULL,
+    y = "Palm subfamily",
     caption = "Data: PalmTraits 1.0 (Kissling et al., 2019), via TidyTuesday"
   ) +
   theme_minimal()
@@ -51,10 +109,57 @@ palmtrees |>
 
 The typical species differs quite a bit between subfamilies. Arecoideae, the subfamily with the most species, has the shortest median height at 5 meters, while Calamoideae has the tallest at 15 meters. Every subfamily also covers a wide range: Arecoideae alone runs from 2 centimeters to 55 meters. The longest stems in the data, up to 170 meters for Calamus manan, belong to rattans in Calamoideae. Rattans are climbing palms, so for them this number measures the length of a stem that climbs through other trees rather than how tall the palm stands. The fifth palm subfamily, Nypoideae, does not appear in the plot, because its only species, Nypa fruticans, has no above-ground stem.
 
+## Interactive version
+
+Figure 2 shows the overall pattern, but with almost 2,000 dots it is impossible to tell which species is which. To let readers explore individual species, I made an interactive version of the plot with the plotly package (Sievert, 2020). In @fig-palm-interactive, hovering over a dot shows the species' name, subfamily, and maximum height, dragging a rectangle zooms in, and double-clicking zooms back out.
+
+The code uses `plot_ly()`, which builds a plotly graph directly instead of converting a ggplot. `type = "box"` with `orientation = "h"` draws one horizontal box per subfamily, and `boxpoints = "all"` adds a dot for every species on top of its box, with `jitter` spreading the dots up and down like `geom_jitter()` did. Before plotting, a new `hover` column pastes together the label for each species with `str_c()`, using `<br>` for line breaks, and `text = ~hover` with `hoverinfo = "text"` makes that label the only thing shown on hover. In `layout()`, `type = "log"` puts the x-axis on a log scale, like `scale_x_log10()`. Because a plotly graph is not an image, it can't have alt text, so I use `htmlwidgets::onRender()` to give it an `aria-label` that screen readers read instead.
+
+```{r}
+#| label: fig-palm-interactive
+#| fig-cap: "Interactive version of Figure 2. Hover over a dot to see the species, its subfamily, and its maximum height; drag to zoom in, and double-click to zoom back out."
+
+# install.packages("plotly")
+library(plotly)
+
+palms_with_height |>
+  mutate(
+    # same order as Figure 2: shortest median at the bottom
+    palm_subfamily = fct_reorder(palm_subfamily, max_stem_height_m, .fun = median),
+    # the label shown when hovering over a species
+    hover = str_c(spec_name, "<br>Subfamily: ", palm_subfamily,
+                  "<br>Maximum stem height: ", max_stem_height_m, " m")
+  ) |>
+  plot_ly(
+    x = ~max_stem_height_m, y = ~palm_subfamily,
+    type = "box", orientation = "h",                  # one horizontal box per subfamily
+    boxpoints = "all", jitter = 0.5, pointpos = 0,    # a dot for every species, on top of its box
+    hoveron = "points", text = ~hover, hoverinfo = "text",
+    fillcolor = "#cfe3c4", line = list(color = "grey40"),
+    marker = list(color = "rgba(0, 0, 0, 0.35)", size = 4)
+  ) |>
+  layout(
+    title = "Maximum stem height of palm species, by subfamily",
+    xaxis = list(title = "Maximum stem height (meters, log scale)", type = "log"),
+    yaxis = list(title = "Palm subfamily"),
+    showlegend = FALSE,
+    margin = list(t = 80)   # room for the title under plotly's toolbar
+  ) |>
+  # describe the graph for screen readers
+  htmlwidgets::onRender("
+    function(el) {
+      el.setAttribute('role', 'img');
+      el.setAttribute('aria-label', 'Interactive boxplots of maximum stem height on a log scale for four palm subfamilies, with one dot per species. Arecoideae has the lowest median at 5 meters and Calamoideae the highest at 15 meters. Hovering over a dot shows the species name and height.');
+    }
+  ")
+```
+
 ## Sources
+
+Hvitfeldt, E. (n.d.). palmtrees: Data about all species of palm trees (R package version 0.0.0.9000). GitHub. <https://github.com/EmilHvitfeldt/palmtrees>
 
 Kissling, W. D., Balslev, H., Baker, W. J., et al. (2019). PalmTraits 1.0, a species-level functional trait database of palms worldwide. Scientific Data, 6, 178. <https://doi.org/10.1038/s41597-019-0189-0>
 
-R for Data Science Online Learning Community (2025). Palm Trees. TidyTuesday, March 18, 2025. Curated by Lydia Gibson. <https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md>
+R for Data Science Online Learning Community. (2025, March 18). Palm trees \[Data set\]. TidyTuesday. Curated by Lydia Gibson. <https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md>
 
-The data reached TidyTuesday through the [`palmtrees`](https://github.com/EmilHvitfeldt/palmtrees) R package by Emil Hvitfeldt.
+Sievert, C. (2020). Interactive web-based data visualization with R, plotly, and shiny. Chapman and Hall/CRC. <https://plotly-r.com>

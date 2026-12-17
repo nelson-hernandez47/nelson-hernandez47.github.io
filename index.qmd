@@ -1,6 +1,7 @@
 ---
 title: "Nelson Hernandez"
 image: images/profile.jpg
+image-alt: "Photo of Nelson Hernandez standing in front of a city skyline with mountains in the background"
 toc: false
 about:
   template: trestles
@@ -37,12 +38,12 @@ B.A. in Mathematics, minor in Data Science, expected 2028
 
 ## Projects
 
-- [Palm Trees](palmtrees.qmd): how maximum stem height varies across palm subfamilies.
-- [Coffee Ratings](coffee.qmd): how professional coffee ratings vary by country of origin.
-- [The Office](theoffice.qmd): a text analysis of every line of The Office, using string functions and regular expressions.
-- [The Office Writers](officewriters.qmd): permutation tests of whether episodes written by cast members were rated higher on IMDb.
-- [Traffic Stops](traffic-stops.qmd): an SQL analysis of pedestrian and vehicle police stops in Los Angeles, New Orleans, and Oakland.
-- [The AI Gaydar Study](ethics.qmd): an ethical analysis of a study that predicted sexual orientation from photos of faces.
+- [Palm Tree Heights by Subfamily](palmtrees.qmd): how maximum stem height varies across palm subfamilies.
+- [Coffee Ratings by Country](coffee.qmd): how professional coffee ratings vary by country of origin.
+- [Text Analysis of The Office](theoffice.qmd): who speaks the most, how the ratings changed after Michael left, and what the stage directions reveal, using string functions and regular expressions.
+- [The Office Writers and IMDb Ratings](officewriters.qmd): permutation tests of whether episodes written by cast members were rated higher on IMDb.
+- [Pedestrian and Vehicle Police Stops (SQL)](traffic-stops.qmd): an SQL analysis of pedestrian and vehicle police stops in Los Angeles, New Orleans, and Oakland.
+- [Data Ethics: The AI Gaydar Study](ethics.qmd): an ethical analysis of a study that predicted sexual orientation from photos of faces.
 
 ## About this site
 

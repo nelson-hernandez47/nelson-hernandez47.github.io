@@ -14,7 +14,7 @@ execute:
 
 ## Introduction
 
-The Stanford Open Policing Project gathers records of police stops from law enforcement agencies across the United States and puts them into a common format, and its researchers have used these records to study racial disparities in police stops (Pierson et al., 2020). Each record is one stop, with information such as its date, time, and location and, for some agencies, whether it was a pedestrian stop or a vehicular (traffic) stop. I work with the project's data for three city police departments, Los Angeles, New Orleans, and Oakland, which are stored as one table per city in a MariaDB database.
+The Stanford Open Policing Project collects, releases, and analyzes data on police stops across the United States (Stanford Open Policing Project, n.d.). Its researchers gathered records of stops from state and city law enforcement agencies, put them into a common format, and used them to study racial disparities in police stops (Pierson et al., 2020). Each record is one stop, with information such as its date, time, and location and, for some agencies, whether it was a pedestrian stop or a vehicular (traffic) stop. I accessed the project's data through a MariaDB database hosted by Jo Hardin at Pomona College, which stores the data for each police department as its own table (Hardin, n.d.). I use the tables for three city police departments: Los Angeles, New Orleans, and Oakland.
 
 In this project I ask how common pedestrian stops are compared with vehicle stops in these three cities, and how that changes over the years and over the hours of the day. All of the data wrangling is done in SQL, and R is only used to connect to the database and draw the plots.
 
@@ -22,7 +22,9 @@ In this project I ask how common pedestrian stops are compared with vehicle stop
 #| label: setup
 
 library(tidyverse)
+library(knitr)
 
+# connect to the database; the login is read from .Renviron so it never appears in the code
 Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
 
 con_traffic <- DBI::dbConnect(
@@ -34,12 +36,100 @@ con_traffic <- DBI::dbConnect(
   bigint = "numeric"
 )
 
+# one color per city, used in every plot
 city_colors <- c(
   "Los Angeles" = "#257de0",
   "New Orleans" = "#f47230",
   "Oakland" = "#00b894"
 )
 ```
+
+## The data
+
+Each table has one row per stop. I use three of its columns:
+
+- `date`: the date of the stop
+- `time`: the time of day of the stop
+- `type`: whether the stop was `vehicular` or `pedestrian`, or empty (`NULL`) when the department did not record it
+
+@tbl-stops-preview shows these columns for the first few stops in the New Orleans table.
+
+```{sql}
+--| connection: con_traffic
+--| output.var: "stops_preview"
+
+-- the first five stops in the New Orleans table
+SELECT date, time, type
+FROM la_new_orleans_2020_04_01
+LIMIT 5;
+```
+
+```{r}
+#| label: tbl-stops-preview
+#| tbl-cap: "The first five stops in the New Orleans table and the three columns used in this analysis"
+
+kable(stops_preview, col.names = c("Date", "Time", "Type of stop"))
+```
+
+Before looking at percentages, I count how many stops of each type each city recorded, so the reader can see how much data each city has and how often the type of stop is missing. `GROUP BY type` counts each type separately, and `UNION` stacks the three cities' counts into one data frame, which is plotted in @fig-stops-by-type.
+
+```{sql}
+--| connection: con_traffic
+--| output.var: "stops_by_type"
+
+-- number of stops of each type in each city (type is NULL when it was not recorded)
+SELECT 'Los Angeles' AS city, type, COUNT(*) AS stops
+FROM ca_los_angeles_2020_04_01
+GROUP BY type
+
+UNION
+
+SELECT 'New Orleans' AS city, type, COUNT(*) AS stops
+FROM la_new_orleans_2020_04_01
+GROUP BY type
+
+UNION
+
+SELECT 'Oakland' AS city, type, COUNT(*) AS stops
+FROM ca_oakland_2020_04_01
+GROUP BY type
+
+ORDER BY city, type;
+```
+
+```{r}
+#| label: fig-stops-by-type
+#| fig-cap: "Number of recorded stops in each city, split into vehicular stops, pedestrian stops, and stops with no recorded type."
+#| fig-alt: "Grouped bar chart of the number of recorded police stops in Los Angeles, New Orleans, and Oakland, with separate bars for vehicular stops, pedestrian stops, and stops with no recorded type."
+
+# label the missing types so they get their own bar
+stops_by_type <- stops_by_type |>
+  mutate(type = replace_na(type, "not recorded"))
+
+ggplot(stops_by_type, aes(x = city, y = stops, fill = type)) +
+  geom_col(position = "dodge") +
+  scale_y_continuous(labels = scales::label_comma()) +
+  scale_fill_manual(values = c("vehicular" = "#257de0", "pedestrian" = "#f47230",
+                               "not recorded" = "grey70")) +
+  labs(
+    title = "Number of recorded police stops, by city and type of stop",
+    x = "City",
+    y = "Number of stops",
+    fill = "Type of stop",
+    caption = "Data: Stanford Open Policing Project"
+  ) +
+  theme_minimal()
+
+# total stops and the percentage with no recorded type, for the text below
+type_summary <- stops_by_type |>
+  group_by(city) |>
+  summarize(
+    total = sum(stops),
+    pct_not_recorded = 100 * sum(stops * (type == "not recorded")) / sum(stops)
+  )
+```
+
+Los Angeles recorded `r type_summary |> filter(city == "Los Angeles") |> pull(total) |> scales::comma()` stops, New Orleans `r type_summary |> filter(city == "New Orleans") |> pull(total) |> scales::comma()`, and Oakland `r type_summary |> filter(city == "Oakland") |> pull(total) |> scales::comma()`. The type of stop is missing for `r type_summary |> filter(city == "Los Angeles") |> pull(pct_not_recorded) |> round(1)`% of the stops in Los Angeles, `r type_summary |> filter(city == "New Orleans") |> pull(pct_not_recorded) |> round(1)`% in New Orleans, and `r type_summary |> filter(city == "Oakland") |> pull(pct_not_recorded) |> round(1)`% in Oakland. Because the cities recorded such different numbers of stops, I compare them using percentages rather than counts, and I leave out the stops with no recorded type.
 
 ## Pedestrian stops over the years
 
@@ -49,6 +139,7 @@ First, for each city, I calculate the percentage of recorded stops in each year 
 --| connection: con_traffic
 --| output.var: "ped_by_year"
 
+-- percentage of each year's stops that were pedestrian stops, for each city
 SELECT 'Los Angeles' AS city,
        YEAR(date) AS stop_year,
        COUNT(*) AS total_stops,
@@ -88,6 +179,7 @@ ORDER BY city, stop_year;
 #| fig-cap: "Percentage of police stops that were pedestrian stops in each year, for Los Angeles, New Orleans, and Oakland. Only stops recorded as vehicular or pedestrian are counted, and years with fewer than 1,000 such stops are left out."
 #| fig-alt: "Line chart of the percentage of stops that were pedestrian stops by year for three cities. New Orleans falls from about 37% in 2010 to about 9% in 2018, Los Angeles stays around 24 to 26% after 2012, and Oakland jumps from 0% to about 12% in 2016."
 
+# one line per city, one point per year
 ggplot(ped_by_year, aes(x = stop_year, y = pct_pedestrian,
                         color = city, shape = city)) +
   geom_line(linewidth = 0.8) +
@@ -97,7 +189,7 @@ ggplot(ped_by_year, aes(x = stop_year, y = pct_pedestrian,
   labs(
     title = "Share of police stops that were pedestrian stops, by year",
     x = "Year",
-    y = "Pedestrian stops percentage",
+    y = "Pedestrian stops (% of all stops)",
     color = "City",
     shape = "City",
     caption = "Data: Stanford Open Policing Project"
@@ -115,6 +207,7 @@ Next, I calculate the same percentage for each hour of the day, with all years c
 --| connection: con_traffic
 --| output.var: "ped_by_hour"
 
+-- percentage of each hour's stops that were pedestrian stops, for each city (all years combined)
 SELECT 'Los Angeles' AS city,
        HOUR(time) AS stop_hour,
        COUNT(*) AS total_stops,
@@ -151,6 +244,7 @@ ORDER BY city, stop_hour;
 #| fig-cap: "Percentage of police stops that were pedestrian stops in each hour of the day, with all years combined, for Los Angeles, New Orleans, and Oakland. Hour 0 is midnight and hour 12 is noon."
 #| fig-alt: "Line chart of the percentage of stops that were pedestrian stops by hour of the day for three cities. Los Angeles is highest at every hour and peaks at about 37% at 6 AM, and the share falls sharply in the early morning in all three cities."
 
+# one line per city, one point per hour of the day
 ggplot(ped_by_hour, aes(x = stop_hour, y = pct_pedestrian,
                         color = city, shape = city)) +
   geom_line(linewidth = 0.8) +
@@ -160,7 +254,7 @@ ggplot(ped_by_hour, aes(x = stop_hour, y = pct_pedestrian,
   labs(
     title = "Share of police stops that were pedestrian stops, by hour of day",
     x = "Hour of day (0 = midnight, 12 = noon)",
-    y = "Pedestrian stops percentage",
+    y = "Pedestrian stops (% of all stops)",
     color = "City",
     shape = "City",
     caption = "Data: Stanford Open Policing Project"
@@ -173,15 +267,18 @@ Each line again shows one city, but now the x-axis is the hour of the day when t
 ```{r}
 #| label: disconnect
 
+# close the database connection
 DBI::dbDisconnect(con_traffic)
 ```
 
 ## Summary
 
-I queried three tables from the traffic database (Los Angeles, New Orleans, and Oakland) and stacked the results with UNION so that the three cities could be compared in a single data frame. In SQL, I used WHERE and IN to keep only stops labeled vehicular or pedestrian, AVG of type = 'pedestrian' to compute the percentage of pedestrian stops, YEAR() and HOUR() with GROUP BY to summarize by year and by hour, HAVING to remove years with too few stops, and ORDER BY to sort the output. I then plotted the yearly and hourly percentages for each city. One limitation is that each police department records stops in its own way, so some of the differences between cities may reflect record keeping rather than policing, as suspected in Oakland.
+I queried three tables from the traffic database (Los Angeles, New Orleans, and Oakland) and stacked the results with UNION so that the three cities could be compared in a single data frame. In SQL, I used LIMIT to preview the data, COUNT(*) with GROUP BY type to count the stops of each type, WHERE and IN to keep only stops labeled vehicular or pedestrian, AVG of type = 'pedestrian' to compute the percentage of pedestrian stops, YEAR() and HOUR() with GROUP BY to summarize by year and by hour, HAVING to remove years with too few stops, and ORDER BY to sort the output. I then plotted the yearly and hourly percentages for each city. One limitation is that each police department records stops in its own way, so some of the differences between cities may reflect record keeping rather than policing, as suspected in Oakland.
 
-## Data source
+## Data sources
 
-The data come from the Stanford Open Policing Project (<https://openpolicing.stanford.edu/data/>), which is described in:
+Hardin, J. (n.d.). traffic: MariaDB database of Stanford Open Policing Project data, version 2020-04-01 \[Database\]. Pomona College.
 
 Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson, D., Shoemaker, A., Ramachandran, V., Barghouty, P., Phillips, C., Shroff, R., & Goel, S. (2020). A large-scale analysis of racial disparities in police stops across the United States. Nature Human Behaviour, 4(7), 736–745. <https://doi.org/10.1038/s41562-020-0858-1>
+
+Stanford Open Policing Project. (n.d.). Data \[Data set\]. Stanford University. <https://openpolicing.stanford.edu/data/>

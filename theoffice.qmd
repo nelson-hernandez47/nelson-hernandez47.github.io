@@ -24,6 +24,8 @@ In this project I use string functions and regular expressions to answer three q
 
 ## The data
 
+The data come from the schrute R package by Brad Lindblad (Lindblad, 2022), which contains the full transcript of the show. Fans typed up the transcripts on the Forever Dreaming transcripts site, and the package author collected them and added each episode's credited writers and directors and its IMDb rating (Lindblad, 2022). The IMDb ratings are averages of votes by IMDb users. The package joined them on from TidyTuesday's Office dataset of March 17, 2020 (R for Data Science Online Learning Community, 2020), which took them from a dataset posted on data.world (anujjain7, n.d.).
+
 ```{r}
 #| label: load-data
 
@@ -33,10 +35,55 @@ library(tidyverse)
 library(schrute)
 library(knitr)
 
+# the full transcript: one row per line of dialogue
 office <- schrute::theoffice
 ```
 
-The data come from the schrute R package by Brad Lindblad, listed under Data source at the bottom of this page. Each row is one line of dialogue. The columns I use are `season`, `episode`, `episode_name`, `character` (who says the line), `text` (the line itself), `text_w_direction` (the line with the script's stage directions in square brackets, such as "[laughs]"), and `imdb_rating` (the episode's IMDb rating). The data has `r office |> nrow() |> scales::comma()` lines across `r office |> distinct(season) |> nrow()` seasons.
+Each row is one line of dialogue. The columns I use are:
+
+- `season` and `episode`: when the line was spoken
+- `episode_name`: the episode's title
+- `character`: who says the line
+- `text`: the line itself
+- `text_w_direction`: the line with the script's stage directions in square brackets, such as "[laughs]"
+- `imdb_rating`: the episode's average rating on IMDb, out of 10
+
+@tbl-office-preview shows the first lines of the show, from the pilot. The data has `r office |> nrow() |> scales::comma()` lines across `r office |> distinct(season) |> nrow()` seasons.
+
+```{r}
+#| label: tbl-office-preview
+#| tbl-cap: "The first four lines of The Office, from the pilot episode"
+
+# the first lines of the pilot, with the variables used on this page
+office |>
+  select(season, episode, episode_name, character, text) |>
+  slice_head(n = 4) |>
+  kable(col.names = c("Season", "Episode", "Episode name", "Character", "Line"))
+```
+
+The seasons are not all the same size, so @fig-lines-per-season shows how many lines each season has.
+
+```{r}
+#| label: fig-lines-per-season
+#| fig-cap: "Number of lines of dialogue in each season of The Office."
+#| fig-alt: "Bar chart of the number of lines of dialogue in each of the nine seasons. Season 1, which had only six episodes, has about 1,500 lines, and the other seasons have between about 4,800 and 7,700 lines."
+
+# count the lines in each season
+office |>
+  count(season) |>
+  ggplot(aes(x = factor(season), y = n)) +
+  geom_col(fill = "grey60") +
+  scale_y_continuous(labels = scales::label_comma()) +
+  labs(
+    title = "Season 1 is much shorter than the rest of the show",
+    x = "Season",
+    y = "Number of lines",
+    caption = "Data: schrute R package (fan transcripts of The Office)"
+  ) +
+  theme_minimal(base_size = 12)
+```
+
+Season 1 had only six episodes, so it has far fewer lines than the other seasons, which have between about 4,800 and 7,700 lines each. Because of this, the next section compares characters by their share of each season's lines rather than by raw counts.
 
 ### Cleaning the character names
 
@@ -45,6 +92,7 @@ The transcripts were typed by fans, so character names contain typos. Michael al
 ```{r}
 #| label: clean-names
 
+# clean the speaker names: trim spaces, drop quotes and periods, fix capitalization
 office <- office |>
   mutate(
     who = character |>
@@ -83,6 +131,7 @@ I then read the lines spoken under each of these names. Harry, Carrol, and Phill
 ```{r}
 #| label: recode-names
 
+# map each typo to the right name (new name = old name)
 office <- office |>
   mutate(
     who = fct_recode(
@@ -135,6 +184,7 @@ others_last <- season_share |>
 #| fig-height: 5
 #| fig-width: 8
 
+# one color per character; everyone else in gray
 character_colors <- c(
   "Michael" = "#D55E00",
   "Dwight" = "#E69F00",
@@ -173,6 +223,7 @@ Next I calculate, for every episode, the share of its lines spoken by Michael, a
 ```{r}
 #| label: episodes
 
+# collapse the lines to one row per episode, with Michael's share of its lines
 episodes <- office |>
   group_by(season, episode) |>
   summarize(
@@ -197,6 +248,7 @@ season_bounds <- episodes |>
     boundary = start - 0.5          # line between this season and the one before
   )
 
+# the highest-rated episodes, labeled on the plot
 top_episodes <- episodes |>
   slice_max(imdb_rating, n = 1)
 
@@ -270,6 +322,7 @@ First, a quick check on the show's most famous running joke. The regular express
 ```{r}
 #| label: twss
 
+# keep every line that contains the joke, in any capitalization
 twss <- office |>
   filter(str_detect(text, regex("that'?s what she said", ignore_case = TRUE)))
 
@@ -302,6 +355,7 @@ directions <- office |>
     stage = map_chr(stage, ~ str_to_lower(str_flatten(.x, " | ")))       # one string per line
   )
 
+# for any group of lines: how many lines, and how many per 1,000 have each kind of direction
 summarize_directions <- function(df) {
   df |>
     summarize(
@@ -314,6 +368,7 @@ summarize_directions <- function(df) {
     )
 }
 
+# the eight characters with the most lines
 top8 <- office |>
   count(who, sort = TRUE) |>
   slice_head(n = 8) |>
@@ -363,6 +418,10 @@ However, as someone with vast experience in NLP, I can confirm that there are li
 
 ## Data source
 
-Lindblad, B. schrute: The Entire Transcript from the Office in Tidy Format. R package. Available on CRAN (<https://cran.r-project.org/package=schrute>) and GitHub (<https://github.com/bradlindblad/schrute>). The package contains the full transcript of The Office (US) in tidy format, one row per line.
+anujjain7. (n.d.). The Office IMDb ratings dataset \[Data set\]. data.world. <https://data.world/anujjain7/the-office-imdb-ratings-dataset>
 
-According to the package documentation, the original source of the transcripts is the fan transcription site Forever Dreaming (<https://transcripts.foreverdreaming.org>). The episode ratings and vote counts in the package come from IMDb.
+Forever Dreaming. (n.d.). The Office transcripts. <https://transcripts.foreverdreaming.org>
+
+Lindblad, B. (2022). schrute: The entire transcript from The Office in tidy format (R package version 1.0.1). CRAN. <https://CRAN.R-project.org/package=schrute>
+
+R for Data Science Online Learning Community. (2020, March 17). The Office: Words and numbers \[Data set\]. TidyTuesday. <https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17>

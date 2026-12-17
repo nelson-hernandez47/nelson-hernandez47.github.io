@@ -14,46 +14,159 @@ execute:
 
 ## The data
 
-This analysis uses reviews of coffee beans by trained graders at the Coffee Quality Institute. James LeDoux scraped these reviews from the institute's website in January 2018 (LeDoux, 2018), and TidyTuesday shared the data on July 7, 2020 (R for Data Science Online Learning Community, 2020). Each row is one rated batch of beans. Along with the bean's origin, species, and processing method, the data records scores for attributes like aroma, flavor, and acidity. Those scores add up to a total "cup points" rating out of 100.
+Coffee is grown in dozens of countries, and professional tasters score how good each batch of beans is. In this analysis I ask whether some countries' coffee is rated higher than others'.
+
+The ratings come from the Coffee Quality Institute, whose trained reviewers score samples of coffee beans on attributes such as aroma, flavor, and acidity. James LeDoux collected 1,340 of these reviews from the institute's review pages in January 2018 and put them in a public database so that they could be analyzed (LeDoux, 2018). I downloaded the data from TidyTuesday, which shared LeDoux's data on July 7, 2020 (R for Data Science Online Learning Community, 2020).
 
 ```{r}
 #| label: load-data
 
 library(tidyverse)
+library(knitr)
 
+# read the TidyTuesday copy of the coffee ratings (one row per rated batch)
 coffee_ratings <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-07/coffee_ratings.csv")
+
+# one country name lost its apostrophe when the data was saved, so I put it back
+coffee_ratings <- coffee_ratings |>
+  mutate(country_of_origin = str_replace(country_of_origin, "^Cote d.Ivoire$", "Cote d'Ivoire"))
 ```
+
+Each row of the data is one rated batch of beans. Along with information about the farm and how the beans were processed, the data records a score for each tasting attribute, and those scores add up to a total rating out of 100 called "cup points." I use three variables:
+
+- `country_of_origin`: the country where the beans were grown
+- `species`: Arabica or Robusta, the two main species of coffee plant
+- `total_cup_points`: the batch's total rating, out of 100
+
+@tbl-coffee-preview shows these variables for the first few batches in the data, which are sorted from the highest rating down.
+
+```{r}
+#| label: tbl-coffee-preview
+#| tbl-cap: "The first six rated batches in the data and the three variables used in this analysis"
+
+# show the first rows of the variables I use
+coffee_ratings |>
+  select(country_of_origin, species, total_cup_points) |>
+  slice_head(n = 6) |>
+  kable(col.names = c("Country of origin", "Species", "Total cup points"))
+```
+
+Some countries have many more rated batches than others, so before comparing ratings, @fig-coffee-counts shows how many batches each country has.
+
+```{r}
+#| label: fig-coffee-counts
+#| fig-cap: "Number of rated coffee batches from each country of origin. The dashed line marks 25 batches, the minimum I use to compare countries."
+#| fig-alt: "Horizontal bar chart of the number of rated batches from each of 36 countries. Mexico has the most with 236, followed by Colombia with 183 and Guatemala with 181. Fourteen countries have at least 25 batches, marked by a dashed line, and seven countries have only one or two."
+#| fig-height: 7
+
+coffee_ratings |>
+  filter(!is.na(country_of_origin)) |>
+  count(country_of_origin) |>
+  # put the countries with the most batches at the top
+  mutate(country_of_origin = fct_reorder(country_of_origin, n)) |>
+  ggplot(aes(x = n, y = country_of_origin)) +
+  geom_col(fill = "#e8d5c0") +
+  geom_vline(xintercept = 25, linetype = "dashed") +   # the cutoff used below
+  labs(
+    title = "Number of rated batches by country of origin",
+    x = "Number of rated batches",
+    y = "Country of origin",
+    caption = "Data: Coffee Quality Institute, via LeDoux (2018) and TidyTuesday"
+  ) +
+  theme_minimal()
+```
+
+The counts range from 236 batches from Mexico down to a single batch from a few countries. A box plot based on one or two ratings would say little about a country, so in the next section I only compare the 14 countries with at least 25 rated batches.
 
 ## Ratings by country of origin
 
-To see whether some countries produce higher-rated coffee, I plot the total cup points of every batch by country of origin in @fig-coffee. I only include countries with at least 25 rated batches, so that each box is based on a reasonable number of ratings. I also remove one batch with a recorded score of 0, which looks like a data entry error rather than a real rating. Countries are ordered by their median rating.
+@fig-coffee compares the total cup points of every batch from those 14 countries. I also remove one batch with a recorded score of 0, which looks like a data entry error rather than a real rating, and I order the countries by their median rating.
 
 ```{r}
 #| label: fig-coffee
 #| fig-cap: "Total cup points of coffee batches from each country of origin with at least 25 rated batches. Each box shows the middle 50% of rated batches from that country, and countries are ordered by median rating."
-#| fig-alt: "Boxplots of total cup points for each country of origin with at least 25 rated coffee batches, ordered by median rating."
+#| fig-alt: "Boxplots of total cup points for the 14 countries with at least 25 rated batches, ordered by median rating. Medians range from about 80.8 for Nicaragua to about 85.2 for Ethiopia, the only country with a median above 85. Guatemala has the widest range, from about 60 to almost 90."
 
 coffee_ratings |>
+  # drop the score of 0 and batches with no country
   filter(total_cup_points > 0, !is.na(country_of_origin)) |>
+  # keep only countries with at least 25 rated batches
   group_by(country_of_origin) |>
   filter(n() >= 25) |>
   ungroup() |>
+  # order the countries from the lowest to the highest median rating
   mutate(country_of_origin = fct_reorder(country_of_origin, total_cup_points, .fun = median)) |>
   ggplot(aes(x = total_cup_points, y = country_of_origin)) +
   geom_boxplot(fill = "#e8d5c0", outlier.alpha = 0.4) +
   labs(
     title = "Coffee Quality Institute ratings by country of origin",
     x = "Total cup points (out of 100)",
-    y = NULL,
-    caption = "Data: Coffee Quality Institute, via James LeDoux and TidyTuesday"
+    y = "Country of origin",
+    caption = "Data: Coffee Quality Institute, via LeDoux (2018) and TidyTuesday"
   ) +
   theme_minimal()
 ```
 
 The 14 countries in the plot have fairly similar typical ratings. Their medians run from about 80.8 cup points for Nicaragua to about 85.2 for Ethiopia, a gap of less than 5 points, and Ethiopia is the only country with a median above 85. Within a single country, ratings can vary much more than that: batches from Guatemala range from about 60 to almost 90 points.
 
+## Interactive version
+
+Figure 2 summarizes each country with a box, but it hides the individual batches behind it. To let readers look up any batch, I made an interactive version of the plot with the plotly package (Sievert, 2020). In @fig-coffee-interactive, every batch is a dot: hovering over it shows its country, region, variety, processing method, and total cup points, dragging a rectangle zooms in, and double-clicking zooms back out.
+
+The code uses `plot_ly()`, which builds a plotly graph directly instead of converting a ggplot. `type = "box"` with `orientation = "h"` draws one horizontal box per country, and `boxpoints = "all"` adds a dot for every batch on top of its box, with `jitter` spreading the dots up and down. Before plotting, a new `hover` column pastes together the label for each batch with `str_c()`, using `<br>` for line breaks. Some batches have no recorded region, variety, or processing method, so `coalesce()` replaces those missing values with "not recorded" first. Then `text = ~hover` with `hoverinfo = "text"` makes that label the only thing shown on hover. Because a plotly graph is not an image, it can't have alt text, so I use `htmlwidgets::onRender()` to give it an `aria-label` that screen readers read instead.
+
+```{r}
+#| label: fig-coffee-interactive
+#| fig-cap: "Interactive version of Figure 2, with one dot per batch. Hover over a dot to see the batch's country, region, variety, processing method, and rating; drag to zoom in, and double-click to zoom back out."
+#| fig-height: 7
+
+# install.packages("plotly")
+library(plotly)
+
+coffee_ratings |>
+  # the same batches as Figure 2
+  filter(total_cup_points > 0, !is.na(country_of_origin)) |>
+  group_by(country_of_origin) |>
+  filter(n() >= 25) |>
+  ungroup() |>
+  mutate(
+    # same order as Figure 2: lowest median at the bottom
+    country_of_origin = fct_reorder(country_of_origin, total_cup_points, .fun = median),
+    # the label shown when hovering over a batch
+    hover = str_c(country_of_origin,
+                  "<br>Region: ", coalesce(region, "not recorded"),
+                  "<br>Variety: ", coalesce(variety, "not recorded"),
+                  "<br>Processing: ", coalesce(processing_method, "not recorded"),
+                  "<br>Total cup points: ", total_cup_points)
+  ) |>
+  plot_ly(
+    x = ~total_cup_points, y = ~country_of_origin,
+    type = "box", orientation = "h",                  # one horizontal box per country
+    boxpoints = "all", jitter = 0.5, pointpos = 0,    # a dot for every batch, on top of its box
+    hoveron = "points", text = ~hover, hoverinfo = "text",
+    fillcolor = "#e8d5c0", line = list(color = "grey40"),
+    marker = list(color = "rgba(0, 0, 0, 0.4)", size = 4)
+  ) |>
+  layout(
+    title = "Coffee Quality Institute ratings by country of origin",
+    xaxis = list(title = "Total cup points (out of 100)"),
+    yaxis = list(title = "Country of origin"),
+    showlegend = FALSE,
+    margin = list(t = 80)   # room for the title under plotly's toolbar
+  ) |>
+  # describe the graph for screen readers
+  htmlwidgets::onRender("
+    function(el) {
+      el.setAttribute('role', 'img');
+      el.setAttribute('aria-label', 'Interactive boxplots of total cup points for the 14 countries with at least 25 rated batches, with one dot per batch. Medians range from about 80.8 for Nicaragua to about 85.2 for Ethiopia. Hovering over a dot shows the batch details.');
+    }
+  ")
+```
+
 ## Sources
 
-LeDoux, J. (2018). Coffee Quality Database \[Data set\]. GitHub. <https://github.com/jldbc/coffee-quality-database>. Ratings by the Coffee Quality Institute, <https://www.coffeeinstitute.org>.
+LeDoux, J. (2018). Coffee quality database \[Data set\]. GitHub. <https://github.com/jldbc/coffee-quality-database>. Data collected from the Coffee Quality Institute's review pages, <https://www.coffeeinstitute.org>.
 
-R for Data Science Online Learning Community (2020). Coffee Ratings. TidyTuesday, July 7, 2020. <https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-07/readme.md>
+R for Data Science Online Learning Community. (2020, July 7). Coffee ratings \[Data set\]. TidyTuesday. <https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-07/readme.md>
+
+Sievert, C. (2020). Interactive web-based data visualization with R, plotly, and shiny. Chapman and Hall/CRC. <https://plotly-r.com>

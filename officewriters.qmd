@@ -41,7 +41,7 @@ The variables I use are:
 
 ## The data
 
-I got the data from the schrute R package by Brad Lindblad (Lindblad, n.d.). The idea to use this dataset came from TidyTuesday, which featured the same data on March 17, 2020 (TidyTuesday, 2020). The transcripts were typed up by fans on the Forever Dreaming transcripts site, which the package author scraped. The writer credits come from a table of each episode's credited writers and directors that the package author added, and the IMDb ratings are averages of votes by IMDb users, which TidyTuesday collected from data.world in 2020 and the package joined onto the transcripts.
+I got the data from the schrute R package by Brad Lindblad (Lindblad, 2022). The idea to use this dataset came from TidyTuesday, which featured the same data on March 17, 2020 (R for Data Science Online Learning Community, 2020). The transcripts were typed up by fans on the Forever Dreaming transcripts site, which the package author collected. The writer credits come from a table of each episode's credited writers and directors that the package author added (Lindblad, 2022). The IMDb ratings are averages of votes by IMDb users: TidyTuesday took them from a dataset posted on data.world (anujjain7, n.d.), and the package joined them onto the transcripts (Lindblad, 2022).
 
 ```{r}
 #| label: load-data
@@ -89,6 +89,20 @@ aw_by_season <- episodes |>
 ```
 
 This leaves `r nrow(episodes)` episodes. Of these, `r episodes |> filter(actor_writer) |> nrow()` were written or co-written by an actor-writer and the other `r episodes |> filter(!actor_writer) |> nrow()` were written by other writers.
+
+@tbl-episode-preview shows what the episode-level data looks like for the first few episodes of the show.
+
+```{r}
+#| label: tbl-episode-preview
+#| tbl-cap: "The first six episodes of The Office, with the variables used on this page"
+
+# first rows of the episode-level data
+episodes |>
+  select(season, episode, episode_name, writer, imdb_rating, actor_writer) |>
+  slice_head(n = 6) |>
+  kable(col.names = c("Season", "Episode", "Episode name", "Credited writers",
+                      "IMDb rating", "Actor-writer?"))
+```
 
 ## A first look at the data
 
@@ -375,6 +389,7 @@ I combined the dialogue-level schrute data into one row per episode and used `st
 
 ## Sources
 
-- Lindblad, B. (n.d.). schrute: The Entire Transcript from the Office in Tidy Format. R package. <https://bradlindblad.github.io/schrute/>
-- TidyTuesday. (2020, March 17). The Office - Words and Numbers. <https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17>
-- Original sources: fan transcripts from Forever Dreaming (<https://transcripts.foreverdreaming.org>) and IMDb user ratings collected through data.world.
+- anujjain7. (n.d.). The Office IMDb ratings dataset \[Data set\]. data.world. <https://data.world/anujjain7/the-office-imdb-ratings-dataset>
+- Forever Dreaming. (n.d.). The Office transcripts. <https://transcripts.foreverdreaming.org>
+- Lindblad, B. (2022). schrute: The entire transcript from The Office in tidy format (R package version 1.0.1). CRAN. <https://CRAN.R-project.org/package=schrute>
+- R for Data Science Online Learning Community. (2020, March 17). The Office: Words and numbers \[Data set\]. TidyTuesday. <https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17>

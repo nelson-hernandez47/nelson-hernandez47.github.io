@@ -13,18 +13,18 @@ website:
         text: Home
       - text: "Projects"
         menu:
-          - text: "Palm Trees"
+          - text: "Palm Tree Heights by Subfamily"
             href: palmtrees.qmd
-          - text: "Coffee Ratings"
+          - text: "Coffee Ratings by Country"
             href: coffee.qmd
-          - text: "The Office"
+          - text: "Text Analysis of The Office"
             href: theoffice.qmd
-          - text: "The Office Writers"
+          - text: "The Office Writers and IMDb Ratings"
             href: officewriters.qmd
-          - text: "Traffic Stops"
+          - text: "Pedestrian and Vehicle Police Stops (SQL)"
             href: traffic-stops.qmd
       - href: ethics.qmd
-        text: Ethics
+        text: "Data Ethics: The AI Gaydar Study"
     right:
       - icon: github
         href: https://github.com/nelson-hernandez47/nelson-hernandez47.github.io
