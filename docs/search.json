@@ -51,77 +51,77 @@
   {
     "objectID": "presentation.html#two-datasets-one-problem",
     "href": "presentation.html#two-datasets-one-problem",
-    "title": "Hover to Explore!",
+    "title": "Hover to Explore",
     "section": "Two datasets, one problem",
-    "text": "Two datasets, one problem\n\n\n\nCoffee ratings\n1,186\nrated batches\n14 countries\n\n\n\nPalm trees\n1,995\nspecies\n4 subfamilies\n\n\n\nA static plot shows the pattern, but hides the points."
+    "text": "Two datasets, one problem\n\nCoffee ratings: 1,186 rated batches from 14 countries\nPalm trees: 1,995 species in 4 subfamilies\n\nA static plot shows the pattern, but hides the points."
   },
   {
-    "objectID": "presentation.html#the-problem-which-dot-is-which",
-    "href": "presentation.html#the-problem-which-dot-is-which",
-    "title": "Hover to Explore!",
-    "section": "The problem Which dot is which?",
-    "text": "The problem Which dot is which?"
+    "objectID": "presentation.html#which-dot-is-which",
+    "href": "presentation.html#which-dot-is-which",
+    "title": "Hover to Explore",
+    "section": "Which dot is which?",
+    "text": "Which dot is which?"
   },
   {
-    "objectID": "presentation.html#interactivity-hover-for-the-details",
-    "href": "presentation.html#interactivity-hover-for-the-details",
-    "title": "Hover to Explore!",
-    "section": "Interactivity Hover for the details",
-    "text": "Interactivity Hover for the details\n\n\n\nCoffee: region, variety, processing, score\n\n\nPalms: species, subfamily, height"
+    "objectID": "presentation.html#hover-for-the-details",
+    "href": "presentation.html#hover-for-the-details",
+    "title": "Hover to Explore",
+    "section": "Hover for the details",
+    "text": "Hover for the details\n\n\n\n\n\nCoffee: region, variety, processing, score\n\n\n\n\n\n\nPalms: species, subfamily, height"
   },
   {
-    "objectID": "presentation.html#live-demo-coffee-ratings",
-    "href": "presentation.html#live-demo-coffee-ratings",
-    "title": "Hover to Explore!",
-    "section": "Live demo Coffee ratings",
-    "text": "Live demo Coffee ratings\nHover · drag to zoom · double-click to reset"
+    "objectID": "presentation.html#coffee-ratings",
+    "href": "presentation.html#coffee-ratings",
+    "title": "Hover to Explore",
+    "section": "Coffee ratings",
+    "text": "Coffee ratings\nHover over a dot, drag to zoom, double-click to reset."
   },
   {
-    "objectID": "presentation.html#live-demo-palm-trees",
-    "href": "presentation.html#live-demo-palm-trees",
-    "title": "Hover to Explore!",
-    "section": "Live demo Palm trees",
-    "text": "Live demo Palm trees\nHover · drag to zoom · double-click to reset"
+    "objectID": "presentation.html#palm-trees",
+    "href": "presentation.html#palm-trees",
+    "title": "Hover to Explore",
+    "section": "Palm trees",
+    "text": "Palm trees\nHover over a dot, drag to zoom, double-click to reset."
   },
   {
-    "objectID": "presentation.html#interactivity-what-it-adds",
-    "href": "presentation.html#interactivity-what-it-adds",
-    "title": "Hover to Explore!",
-    "section": "Interactivity What it adds",
-    "text": "Interactivity What it adds\n\n\n\nHover\nDetails on demand\n\n\n\nZoom\nCrowded areas, up close\n\n\n\nDescribe\nA label for screen readers"
+    "objectID": "presentation.html#what-interactivity-adds",
+    "href": "presentation.html#what-interactivity-adds",
+    "title": "Hover to Explore",
+    "section": "What interactivity adds",
+    "text": "What interactivity adds\n\nHover: details on demand\nZoom: crowded areas up close\nDescribe: a label for screen readers"
   },
   {
-    "objectID": "presentation.html#interactivity-how-its-built",
-    "href": "presentation.html#interactivity-how-its-built",
-    "title": "Hover to Explore!",
-    "section": "Interactivity How it’s built",
-    "text": "Interactivity How it’s built\n\nplot_ly(\n  palms, x = ~max_stem_height_m, y = ~palm_subfamily,\n  type = \"box\", orientation = \"h\",\n  boxpoints = \"all\",                   # one dot per species\n  text = ~hover, hoverinfo = \"text\"    # label on hover\n) |&gt;\n  layout(xaxis = list(type = \"log\"))   # log scale"
+    "objectID": "presentation.html#how-its-built",
+    "href": "presentation.html#how-its-built",
+    "title": "Hover to Explore",
+    "section": "How it’s built",
+    "text": "How it’s built\n\nplot_ly(\n  palms, x = ~max_stem_height_m, y = ~palm_subfamily,\n  type = \"box\", orientation = \"h\",\n  boxpoints = \"all\",                   # one dot per species\n  text = ~hover, hoverinfo = \"text\"    # label on hover\n) |&gt;\n  layout(xaxis = list(type = \"log\"))   # log scale"
   },
   {
-    "objectID": "presentation.html#colorblind-mode-a-palette-everyone-can-read",
-    "href": "presentation.html#colorblind-mode-a-palette-everyone-can-read",
-    "title": "Hover to Explore!",
-    "section": "Colorblind mode A palette everyone can read",
-    "text": "Colorblind mode A palette everyone can read\n\n\nscale_color_colorblind() from ggthemes"
+    "objectID": "presentation.html#colorblind-mode",
+    "href": "presentation.html#colorblind-mode",
+    "title": "Hover to Explore",
+    "section": "Colorblind mode",
+    "text": "Colorblind mode\nscale_color_colorblind() from ggthemes uses these eight colors:"
   },
   {
-    "objectID": "presentation.html#colorblind-mode-same-data-two-palettes",
-    "href": "presentation.html#colorblind-mode-same-data-two-palettes",
-    "title": "Hover to Explore!",
-    "section": "Colorblind mode Same data, two palettes",
-    "text": "Colorblind mode Same data, two palettes\n\nStandard colorsColorblind-friendly\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nLive on the site: Traffic Stops page"
+    "objectID": "presentation.html#same-data-two-palettes",
+    "href": "presentation.html#same-data-two-palettes",
+    "title": "Hover to Explore",
+    "section": "Same data, two palettes",
+    "text": "Same data, two palettes\n\nStandard colorsColorblind-friendly\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nOn the site: Traffic Stops page"
   },
   {
     "objectID": "presentation.html#takeaway",
     "href": "presentation.html#takeaway",
-    "title": "Hover to Explore!",
+    "title": "Hover to Explore",
     "section": "Takeaway",
-    "text": "Takeaway\n\nStatic plots show the pattern.Interactive plots let readers explore it.\n\nnelson-hernandez47.github.io"
+    "text": "Takeaway\nStatic plots show the pattern. Interactive plots let readers explore it.\nhttps://nelson-hernandez47.github.io"
   },
   {
     "objectID": "presentation.html#sources",
     "href": "presentation.html#sources",
-    "title": "Hover to Explore!",
+    "title": "Hover to Explore",
     "section": "Sources",
     "text": "Sources\nArnold, J. B. (2026). ggthemes: Extra themes, scales and geoms for ‘ggplot2’ [R package]. https://CRAN.R-project.org/package=ggthemes\nKissling, W. D., Balslev, H., Baker, W. J., et al. (2019). PalmTraits 1.0, a species-level functional trait database of palms worldwide. Scientific Data, 6, 178. https://doi.org/10.1038/s41597-019-0189-0\nLeDoux, J. (2018). Coffee quality database [Data set]. GitHub. https://github.com/jldbc/coffee-quality-database\nOkabe, M., & Ito, K. (2008). Color universal design (CUD): How to make figures and presentations that are friendly to colorblind people. https://jfly.uni-koeln.de/color/\nR for Data Science Online Learning Community. (2020, July 7). Coffee ratings [Data set]. TidyTuesday. https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-07/readme.md\nR for Data Science Online Learning Community. (2025, March 18). Palm trees [Data set]. TidyTuesday. https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md\nSievert, C. (2020). Interactive web-based data visualization with R, plotly, and shiny. Chapman and Hall/CRC. https://plotly-r.com"
   },

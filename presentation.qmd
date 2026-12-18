@@ -1,15 +1,13 @@
 ---
-title: "Hover to Explore!"
+title: "Hover to Explore"
 author: "Nelson Hernandez"
 subtitle: "December 18, 2026"
 format:
   revealjs:
-    theme: [default, presentation.scss]
     scrollable: true
     slide-number: true
     show-slide-number: all
     embed-resources: true
-    transition: fade
 execute:
   echo: true
   warning: false
@@ -23,9 +21,6 @@ execute:
 library(tidyverse)
 library(plotly)     # interactive graphs
 library(ggthemes)   # colorblind-friendly palette
-
-# transparent plot backgrounds, so the plots sit on the slide color
-knitr::opts_chunk$set(dev.args = list(bg = "transparent"))
 
 # coffee: one row per rated batch
 coffee_ratings <- read_csv("https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-07/coffee_ratings.csv")
@@ -66,37 +61,12 @@ n_subfamilies <- palms |> distinct(palm_subfamily) |> nrow()
 
 ## Two datasets, one problem
 
-:::: {.columns}
-::: {.column width="50%"}
-::: {.card .coffee}
-[Coffee ratings]{.card-label}
+- Coffee ratings: `r scales::comma(n_batches)` rated batches from `r n_countries` countries
+- Palm trees: `r scales::comma(n_species)` species in `r n_subfamilies` subfamilies
 
-[`r scales::comma(n_batches)`]{.big-number}
-
-rated batches
-
-[`r n_countries` countries]{.muted}
-:::
-:::
-
-::: {.column width="50%"}
-::: {.card .palm}
-[Palm trees]{.card-label}
-
-[`r scales::comma(n_species)`]{.big-number}
-
-species
-
-[`r n_subfamilies` subfamilies]{.muted}
-:::
-:::
-::::
-
-::: {.punchline}
 A static plot shows the pattern, but hides the points.
-:::
 
-## [The problem]{.kicker} Which dot is which?
+## Which dot is which?
 
 ```{r}
 #| label: palm-static
@@ -114,34 +84,29 @@ ggplot(palms, aes(x = max_stem_height_m, y = palm_subfamily)) +
   theme_minimal(base_size = 15)
 ```
 
-## [Interactivity]{.kicker} Hover for the details
+## Hover for the details
 
 :::: {.columns}
 ::: {.column width="50%"}
-![](images/coffee-hover.png){.shot fig-alt="Screenshot of the interactive coffee plot, with a hover label showing a batch from Veracruz, Mexico: Typica variety, washed, 85 cup points."}
-
-[Coffee: region, variety, processing, score]{.shot-label}
+![Coffee: region, variety, processing, score](images/coffee-hover.png){fig-alt="Screenshot of the interactive coffee plot, with a hover label showing a batch from Veracruz, Mexico: Typica variety, washed, 85 cup points."}
 :::
 
 ::: {.column width="50%"}
-![](images/palm-hover.png){.shot fig-alt="Screenshot of the interactive palm plot, with a hover label showing Syagrus tostana, subfamily Arecoideae, maximum stem height 7.5 meters."}
-
-[Palms: species, subfamily, height]{.shot-label}
+![Palms: species, subfamily, height](images/palm-hover.png){fig-alt="Screenshot of the interactive palm plot, with a hover label showing Syagrus tostana, subfamily Arecoideae, maximum stem height 7.5 meters."}
 :::
 ::::
 
-## [Live demo]{.kicker} Coffee ratings
+## Coffee ratings
 
-[Hover · drag to zoom · double-click to reset]{.hint}
+Hover over a dot, drag to zoom, double-click to reset.
 
 ```{r}
 #| label: coffee-interactive
 #| echo: false
-#| fig-height: 4.9
 
 # fixed size, so plotly draws at the slide's size instead of the screen's
 plot_ly(
-  coffee_14, width = 960, height = 470,
+  coffee_14, width = 960, height = 450,
   x = ~total_cup_points, y = ~country_of_origin,
   type = "box", orientation = "h",
   boxpoints = "all", jitter = 0.5, pointpos = 0,
@@ -153,25 +118,21 @@ plot_ly(
     xaxis = list(title = "Total cup points (out of 100)"),
     yaxis = list(title = ""),
     showlegend = FALSE,
-    font = list(family = "Source Sans Pro, Helvetica, sans-serif", size = 13),
-    paper_bgcolor = "rgba(0, 0, 0, 0)", plot_bgcolor = "rgba(0, 0, 0, 0)",
     margin = list(t = 10)
-  ) |>
-  config(displayModeBar = FALSE)   # hide the toolbar; drag and double-click still work
+  )
 ```
 
-## [Live demo]{.kicker} Palm trees
+## Palm trees
 
-[Hover · drag to zoom · double-click to reset]{.hint}
+Hover over a dot, drag to zoom, double-click to reset.
 
 ```{r}
 #| label: palm-interactive
 #| echo: false
-#| fig-height: 4.9
 
 # fixed size, so plotly draws at the slide's size instead of the screen's
 plot_ly(
-  palms, width = 960, height = 470,
+  palms, width = 960, height = 450,
   x = ~max_stem_height_m, y = ~palm_subfamily,
   type = "box", orientation = "h",
   boxpoints = "all", jitter = 0.5, pointpos = 0,
@@ -183,42 +144,17 @@ plot_ly(
     xaxis = list(title = "Maximum stem height (meters, log scale)", type = "log"),
     yaxis = list(title = ""),
     showlegend = FALSE,
-    font = list(family = "Source Sans Pro, Helvetica, sans-serif", size = 14),
-    paper_bgcolor = "rgba(0, 0, 0, 0)", plot_bgcolor = "rgba(0, 0, 0, 0)",
     margin = list(t = 10)
-  ) |>
-  config(displayModeBar = FALSE)   # hide the toolbar; drag and double-click still work
+  )
 ```
 
-## [Interactivity]{.kicker} What it adds
+## What interactivity adds
 
-:::: {.columns}
-::: {.column width="33%"}
-::: {.card .coffee}
-[Hover]{.card-label}
+- Hover: details on demand
+- Zoom: crowded areas up close
+- Describe: a label for screen readers
 
-Details on demand
-:::
-:::
-
-::: {.column width="33%"}
-::: {.card .palm}
-[Zoom]{.card-label}
-
-Crowded areas, up close
-:::
-:::
-
-::: {.column width="33%"}
-::: {.card .ink}
-[Describe]{.card-label}
-
-A label for screen readers
-:::
-:::
-::::
-
-## [Interactivity]{.kicker} How it's built
+## How it's built
 
 ```{r}
 #| label: code-sketch
@@ -234,36 +170,22 @@ plot_ly(
   layout(xaxis = list(type = "log"))   # log scale
 ```
 
-## [Colorblind mode]{.kicker} A palette everyone can read
+## Colorblind mode {.nostretch}
+
+`scale_color_colorblind()` from ggthemes uses these eight colors:
 
 ```{r}
 #| label: palette
 #| echo: false
-#| fig-width: 10
-#| fig-height: 2.4
-#| fig-alt: "The eight colors of the colorblind-friendly Okabe-Ito palette from ggthemes: black, orange, sky blue, bluish green, yellow, blue, vermillion, and reddish purple."
+#| fig-width: 6
+#| fig-height: 4.2
+#| fig-alt: "The eight colors of the colorblind-friendly palette from ggthemes, with their hex codes."
 
 # the eight colors in ggthemes' colorblind palette
-tibble(
-  color = colorblind_pal()(8),
-  name = c("Black", "Orange", "Sky\nblue", "Bluish\ngreen",
-           "Yellow", "Blue", "Vermillion", "Reddish\npurple")
-) |>
-  mutate(position = row_number()) |>
-  ggplot(aes(x = position, y = 1)) +
-  geom_point(aes(color = color), size = 26) +
-  geom_text(aes(y = 0.4, label = name), size = 5, lineheight = 0.9, color = "#2e2a26") +
-  scale_color_identity() +
-  scale_y_continuous(limits = c(0.3, 1.3)) +
-  scale_x_continuous(limits = c(0.5, 8.5)) +
-  theme_void()
+scales::show_col(colorblind_pal()(8))
 ```
 
-::: {.punchline}
-`scale_color_colorblind()` from ggthemes
-:::
-
-## [Colorblind mode]{.kicker} Same data, two palettes
+## Same data, two palettes
 
 ::: {.panel-tabset group="color-mode"}
 
@@ -303,17 +225,15 @@ palm_colors + scale_color_colorblind()
 
 :::
 
-[Live on the site: Traffic Stops page]{.hint}
+On the site: Traffic Stops page
 
-## Takeaway {.statement-slide}
+## Takeaway
 
-::: {.statement}
-Static plots show the pattern.<br>[Interactive plots let readers explore it.]{.accent}
-:::
+Static plots show the pattern. Interactive plots let readers explore it.
 
-[nelson-hernandez47.github.io](https://nelson-hernandez47.github.io){.site-link}
+<https://nelson-hernandez47.github.io>
 
-## Sources {.sources}
+## Sources {.smaller}
 
 Arnold, J. B. (2026). ggthemes: Extra themes, scales and geoms for 'ggplot2' \[R package\]. <https://CRAN.R-project.org/package=ggthemes>
 
