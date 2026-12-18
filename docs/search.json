@@ -52,8 +52,8 @@
     "objectID": "presentation.html#two-datasets-one-problem",
     "href": "presentation.html#two-datasets-one-problem",
     "title": "Interactivity on Websites",
-    "section": "",
-    "text": "Coffee ratings: 1,186 rated batches from 14 countries\nPalm trees: 1,995 species in 4 subfamilies\n\nA static plot shows the important pattern, yet it does not allow the reader to see an individual datum."
+    "section": "Two datasets, one problem",
+    "text": "Two datasets, one problem\n\nCoffee ratings: 1,186 rated batches from 14 countries\nPalm trees: 1,995 species in 4 subfamilies\n\nA static plot shows the important pattern, yet it does not allow the reader to see an individual datum."
   },
   {
     "objectID": "presentation.html#which-dot-is-which",
