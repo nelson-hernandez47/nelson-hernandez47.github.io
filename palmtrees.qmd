@@ -117,7 +117,7 @@ The code uses `plot_ly()`, which builds a plotly graph directly instead of conve
 
 ```{r}
 #| label: fig-palm-interactive
-#| fig-cap: "Interactive version of Figure 2. Hover over a dot to see the species, its subfamily, and its maximum height; drag to zoom in, and double-click to zoom back out."
+#| fig-cap: "Interactive version of Figure 2. Hover over a dot to see the species, its subfamily, and its maximum height. You can drag to zoom in, and double-click to zoom back out."
 
 # install.packages("plotly")
 library(plotly)

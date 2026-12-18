@@ -25,6 +25,8 @@ website:
             href: traffic-stops.qmd
       - href: ethics.qmd
         text: "Data Ethics: The AI Gaydar Study"
+      - href: presentation.qmd
+        text: "Presentation: Interactive Graphs"
     right:
       - icon: github
         href: https://github.com/nelson-hernandez47/nelson-hernandez47.github.io

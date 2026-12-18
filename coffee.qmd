@@ -117,7 +117,7 @@ The code uses `plot_ly()`, which builds a plotly graph directly instead of conve
 
 ```{r}
 #| label: fig-coffee-interactive
-#| fig-cap: "Interactive version of Figure 2, with one dot per batch. Hover over a dot to see the batch's country, region, variety, processing method, and rating; drag to zoom in, and double-click to zoom back out."
+#| fig-cap: "Interactive version of Figure 2, with one dot per batch. Hover over a dot to see the batch's country, region, variety, processing method, and rating. You can drag to zoom in, and double-click to zoom back out."
 #| fig-height: 7
 
 # install.packages("plotly")
@@ -130,7 +130,7 @@ coffee_ratings |>
   filter(n() >= 25) |>
   ungroup() |>
   mutate(
-    # same order as Figure 2: lowest median at the bottom
+    # same order as Figure 2: 
     country_of_origin = fct_reorder(country_of_origin, total_cup_points, .fun = median),
     # the label shown when hovering over a batch
     hover = str_c(country_of_origin,

@@ -1,3 +1,4 @@
+
 ---
 title: "Pedestrian and Vehicular Police Stops"
 description: |
@@ -11,22 +12,24 @@ execute:
   warning: false
   message: false
 ---
-
+ 
 ## Introduction
-
+ 
 The Stanford Open Policing Project collects, releases, and analyzes data on police stops across the United States (Stanford Open Policing Project, n.d.). Its researchers gathered records of stops from state and city law enforcement agencies, put them into a common format, and used them to study racial disparities in police stops (Pierson et al., 2020). Each record is one stop, with information such as its date, time, and location and, for some agencies, whether it was a pedestrian stop or a vehicular (traffic) stop. I accessed the project's data through a MariaDB database hosted by Jo Hardin at Pomona College, which stores the data for each police department as its own table (Hardin, n.d.). I use the tables for three city police departments: Los Angeles, New Orleans, and Oakland.
-
+ 
 In this project I ask how common pedestrian stops are compared with vehicle stops in these three cities, and how that changes over the years and over the hours of the day. All of the data wrangling is done in SQL, and R is only used to connect to the database and draw the plots.
-
+ 
 ```{r}
 #| label: setup
-
+ 
 library(tidyverse)
 library(knitr)
-
+# install.packages("ggthemes")
+library(ggthemes)   # colorblind-friendly palette for the "Colorblind-friendly" tabs
+ 
 # connect to the database; the login is read from .Renviron so it never appears in the code
 Sys.setenv(MARIADB_TLS_DISABLE_PEER_VERIFICATION = 1)
-
+ 
 con_traffic <- DBI::dbConnect(
   RMariaDB::MariaDB(),
   dbname = "traffic",
@@ -35,7 +38,7 @@ con_traffic <- DBI::dbConnect(
   password = Sys.getenv("TRAFFIC_PWD"),
   bigint = "numeric"
 )
-
+ 
 # one color per city, used in every plot
 city_colors <- c(
   "Los Angeles" = "#257de0",
@@ -43,70 +46,76 @@ city_colors <- c(
   "Oakland" = "#00b894"
 )
 ```
-
+ 
 ## The data
-
+ 
 Each table has one row per stop. I use three of its columns:
-
+ 
 - `date`: the date of the stop
 - `time`: the time of day of the stop
 - `type`: whether the stop was `vehicular` or `pedestrian`, or empty (`NULL`) when the department did not record it
-
+ 
 @tbl-stops-preview shows these columns for the first few stops in the New Orleans table.
-
+ 
 ```{sql}
 --| connection: con_traffic
 --| output.var: "stops_preview"
-
+ 
 -- the first five stops in the New Orleans table
 SELECT date, time, type
 FROM la_new_orleans_2020_04_01
 LIMIT 5;
 ```
-
+ 
 ```{r}
 #| label: tbl-stops-preview
 #| tbl-cap: "The first five stops in the New Orleans table and the three columns used in this analysis"
-
+ 
 kable(stops_preview, col.names = c("Date", "Time", "Type of stop"))
 ```
-
+ 
 Before looking at percentages, I count how many stops of each type each city recorded, so the reader can see how much data each city has and how often the type of stop is missing. `GROUP BY type` counts each type separately, and `UNION` stacks the three cities' counts into one data frame, which is plotted in @fig-stops-by-type.
-
+ 
 ```{sql}
 --| connection: con_traffic
 --| output.var: "stops_by_type"
-
+ 
 -- number of stops of each type in each city (type is NULL when it was not recorded)
 SELECT 'Los Angeles' AS city, type, COUNT(*) AS stops
 FROM ca_los_angeles_2020_04_01
 GROUP BY type
-
+ 
 UNION
-
+ 
 SELECT 'New Orleans' AS city, type, COUNT(*) AS stops
 FROM la_new_orleans_2020_04_01
 GROUP BY type
-
+ 
 UNION
-
+ 
 SELECT 'Oakland' AS city, type, COUNT(*) AS stops
 FROM ca_oakland_2020_04_01
 GROUP BY type
-
+ 
 ORDER BY city, type;
 ```
-
+ 
+Each plot on this page has two tabs. "Standard colors" shows the plot with my original colors, and "Colorblind-friendly" redraws the same plot with `scale_fill_colorblind()` or `scale_color_colorblind()` from the ggthemes package (Arnold, 2026). These use the Okabe-Ito palette, a set of eight colors chosen so that people with the common types of color blindness can still tell them apart (Okabe & Ito, 2008). The tabs are linked, so choosing one switches every plot on the page, and the site remembers the choice the next time you visit.
+ 
+::: {.panel-tabset group="color-mode"}
+ 
+### Standard colors
+ 
 ```{r}
 #| label: fig-stops-by-type
 #| fig-cap: "Number of recorded stops in each city, split into vehicular stops, pedestrian stops, and stops with no recorded type."
 #| fig-alt: "Grouped bar chart of the number of recorded police stops in Los Angeles, New Orleans, and Oakland, with separate bars for vehicular stops, pedestrian stops, and stops with no recorded type."
-
+ 
 # label the missing types so they get their own bar
 stops_by_type <- stops_by_type |>
   mutate(type = replace_na(type, "not recorded"))
-
-ggplot(stops_by_type, aes(x = city, y = stops, fill = type)) +
+ 
+type_plot <- ggplot(stops_by_type, aes(x = city, y = stops, fill = type)) +
   geom_col(position = "dodge") +
   scale_y_continuous(labels = scales::label_comma()) +
   scale_fill_manual(values = c("vehicular" = "#257de0", "pedestrian" = "#f47230",
@@ -119,7 +128,9 @@ ggplot(stops_by_type, aes(x = city, y = stops, fill = type)) +
     caption = "Data: Stanford Open Policing Project"
   ) +
   theme_minimal()
-
+ 
+type_plot
+ 
 # total stops and the percentage with no recorded type, for the text below
 type_summary <- stops_by_type |>
   group_by(city) |>
@@ -128,17 +139,30 @@ type_summary <- stops_by_type |>
     pct_not_recorded = 100 * sum(stops * (type == "not recorded")) / sum(stops)
   )
 ```
-
+ 
+### Colorblind-friendly
+ 
+```{r}
+#| label: stops-by-type-colorblind
+#| fig-cap: "The same plot drawn with the colorblind-friendly Okabe-Ito palette from ggthemes."
+#| fig-alt: "Grouped bar chart of the number of recorded police stops in Los Angeles, New Orleans, and Oakland, with bars for stops with no recorded type in black, pedestrian stops in orange, and vehicular stops in sky blue."
+ 
+# the same plot, recolored with ggthemes' colorblind palette
+type_plot + scale_fill_colorblind()
+```
+ 
+:::
+ 
 Los Angeles recorded `r type_summary |> filter(city == "Los Angeles") |> pull(total) |> scales::comma()` stops, New Orleans `r type_summary |> filter(city == "New Orleans") |> pull(total) |> scales::comma()`, and Oakland `r type_summary |> filter(city == "Oakland") |> pull(total) |> scales::comma()`. The type of stop is missing for `r type_summary |> filter(city == "Los Angeles") |> pull(pct_not_recorded) |> round(1)`% of the stops in Los Angeles, `r type_summary |> filter(city == "New Orleans") |> pull(pct_not_recorded) |> round(1)`% in New Orleans, and `r type_summary |> filter(city == "Oakland") |> pull(pct_not_recorded) |> round(1)`% in Oakland. Because the cities recorded such different numbers of stops, I compare them using percentages rather than counts, and I leave out the stops with no recorded type.
-
+ 
 ## Pedestrian stops over the years
-
+ 
 First, for each city, I calculate the percentage of recorded stops in each year that were pedestrian stops. This shows whether pedestrian stops became more or less common relative to vehicle stops over time. I keep only stops labeled vehicular or pedestrian, so `AVG(type = 'pedestrian')` gives the share of pedestrian stops (the comparison is 1 for a pedestrian stop and 0 for a vehicular one), and I drop years with fewer than 1,000 stops. `UNION` stacks the three cities' results into one data frame, which I plot in @fig-by-year.
-
+ 
 ```{sql}
 --| connection: con_traffic
 --| output.var: "ped_by_year"
-
+ 
 -- percentage of each year's stops that were pedestrian stops, for each city
 SELECT 'Los Angeles' AS city,
        YEAR(date) AS stop_year,
@@ -148,9 +172,9 @@ FROM ca_los_angeles_2020_04_01
 WHERE type IN ('vehicular', 'pedestrian') AND date IS NOT NULL
 GROUP BY stop_year
 HAVING total_stops >= 1000
-
+ 
 UNION
-
+ 
 SELECT 'New Orleans' AS city,
        YEAR(date) AS stop_year,
        COUNT(*) AS total_stops,
@@ -159,9 +183,9 @@ FROM la_new_orleans_2020_04_01
 WHERE type IN ('vehicular', 'pedestrian') AND date IS NOT NULL
 GROUP BY stop_year
 HAVING total_stops >= 1000
-
+ 
 UNION
-
+ 
 SELECT 'Oakland' AS city,
        YEAR(date) AS stop_year,
        COUNT(*) AS total_stops,
@@ -170,18 +194,22 @@ FROM ca_oakland_2020_04_01
 WHERE type IN ('vehicular', 'pedestrian') AND date IS NOT NULL
 GROUP BY stop_year
 HAVING total_stops >= 1000
-
+ 
 ORDER BY city, stop_year;
 ```
-
+ 
+::: {.panel-tabset group="color-mode"}
+ 
+### Standard colors
+ 
 ```{r}
 #| label: fig-by-year
 #| fig-cap: "Percentage of police stops that were pedestrian stops in each year, for Los Angeles, New Orleans, and Oakland. Only stops recorded as vehicular or pedestrian are counted, and years with fewer than 1,000 such stops are left out."
 #| fig-alt: "Line chart of the percentage of stops that were pedestrian stops by year for three cities. New Orleans falls from about 37% in 2010 to about 9% in 2018, Los Angeles stays around 24 to 26% after 2012, and Oakland jumps from 0% to about 12% in 2016."
-
+ 
 # one line per city, one point per year
-ggplot(ped_by_year, aes(x = stop_year, y = pct_pedestrian,
-                        color = city, shape = city)) +
+year_plot <- ggplot(ped_by_year, aes(x = stop_year, y = pct_pedestrian,
+                                     color = city, shape = city)) +
   geom_line(linewidth = 0.8) +
   geom_point(size = 2.5) +
   scale_color_manual(values = city_colors) +
@@ -195,18 +223,33 @@ ggplot(ped_by_year, aes(x = stop_year, y = pct_pedestrian,
     caption = "Data: Stanford Open Policing Project"
   ) +
   theme_minimal()
+ 
+year_plot
 ```
-
+ 
+### Colorblind-friendly
+ 
+```{r}
+#| label: by-year-colorblind
+#| fig-cap: "The same plot drawn with the colorblind-friendly Okabe-Ito palette from ggthemes."
+#| fig-alt: "Line chart of the percentage of stops that were pedestrian stops by year, with Los Angeles in black, New Orleans in orange, and Oakland in sky blue. New Orleans falls from about 37% in 2010 to about 9% in 2018, Los Angeles stays around 24 to 26% after 2012, and Oakland jumps from 0% to about 12% in 2016."
+ 
+# the same plot, recolored with ggthemes' colorblind palette
+year_plot + scale_color_colorblind()
+```
+ 
+:::
+ 
 Each line shows one city, and each point is the percentage of that year's stops that were pedestrian stops. New Orleans had the highest share of pedestrian stops in 2010, at about 37%, but that share fell in almost every year after, down to about 9% in 2018. Los Angeles went the other way, rising from about 20% in 2010 to about 25% by 2012 and then holding steady between 24% and 26%, which made it the city with the highest share from 2012 on. Oakland sits at 0% from 2013 to 2015 and then jumps to about 12% in 2016 and 2017, which probably reflects a change in how Oakland recorded the type of stop rather than a real change in policing, since that change is very drastic.
-
+ 
 ## Pedestrian stops by hour of the day
-
+ 
 Next, I calculate the same percentage for each hour of the day, with all years combined. This shows whether pedestrian stops make up a larger share of police stops at certain times of day. The query is the same as before, except that `HOUR(time)` replaces `YEAR(date)`, and the results are plotted in @fig-by-hour.
-
+ 
 ```{sql}
 --| connection: con_traffic
 --| output.var: "ped_by_hour"
-
+ 
 -- percentage of each hour's stops that were pedestrian stops, for each city (all years combined)
 SELECT 'Los Angeles' AS city,
        HOUR(time) AS stop_hour,
@@ -215,9 +258,9 @@ SELECT 'Los Angeles' AS city,
 FROM ca_los_angeles_2020_04_01
 WHERE type IN ('vehicular', 'pedestrian') AND time IS NOT NULL
 GROUP BY stop_hour
-
+ 
 UNION
-
+ 
 SELECT 'New Orleans' AS city,
        HOUR(time) AS stop_hour,
        COUNT(*) AS total_stops,
@@ -225,9 +268,9 @@ SELECT 'New Orleans' AS city,
 FROM la_new_orleans_2020_04_01
 WHERE type IN ('vehicular', 'pedestrian') AND time IS NOT NULL
 GROUP BY stop_hour
-
+ 
 UNION
-
+ 
 SELECT 'Oakland' AS city,
        HOUR(time) AS stop_hour,
        COUNT(*) AS total_stops,
@@ -235,18 +278,22 @@ SELECT 'Oakland' AS city,
 FROM ca_oakland_2020_04_01
 WHERE type IN ('vehicular', 'pedestrian') AND time IS NOT NULL
 GROUP BY stop_hour
-
+ 
 ORDER BY city, stop_hour;
 ```
-
+ 
+::: {.panel-tabset group="color-mode"}
+ 
+### Standard colors
+ 
 ```{r}
 #| label: fig-by-hour
 #| fig-cap: "Percentage of police stops that were pedestrian stops in each hour of the day, with all years combined, for Los Angeles, New Orleans, and Oakland. Hour 0 is midnight and hour 12 is noon."
 #| fig-alt: "Line chart of the percentage of stops that were pedestrian stops by hour of the day for three cities. Los Angeles is highest at every hour and peaks at about 37% at 6 AM, and the share falls sharply in the early morning in all three cities."
-
+ 
 # one line per city, one point per hour of the day
-ggplot(ped_by_hour, aes(x = stop_hour, y = pct_pedestrian,
-                        color = city, shape = city)) +
+hour_plot <- ggplot(ped_by_hour, aes(x = stop_hour, y = pct_pedestrian,
+                                     color = city, shape = city)) +
   geom_line(linewidth = 0.8) +
   geom_point(size = 2.5) +
   scale_color_manual(values = city_colors) +
@@ -260,25 +307,44 @@ ggplot(ped_by_hour, aes(x = stop_hour, y = pct_pedestrian,
     caption = "Data: Stanford Open Policing Project"
   ) +
   theme_minimal()
+ 
+hour_plot
 ```
-
+ 
+### Colorblind-friendly
+ 
+```{r}
+#| label: by-hour-colorblind
+#| fig-cap: "The same plot drawn with the colorblind-friendly Okabe-Ito palette from ggthemes."
+#| fig-alt: "Line chart of the percentage of stops that were pedestrian stops by hour of the day, with Los Angeles in black, New Orleans in orange, and Oakland in sky blue. Los Angeles is highest at every hour and peaks at about 37% at 6 AM, and the share falls sharply in the early morning in all three cities."
+ 
+# the same plot, recolored with ggthemes' colorblind palette
+hour_plot + scale_color_colorblind()
+```
+ 
+:::
+ 
 Each line again shows one city, but now the x-axis is the hour of the day when the stop happened, from 0 (midnight) to 23 (11 PM), with all the years combined. A point that sits higher than the rest of its line means pedestrian stops make up an unusually large share of that city's stops during that hour, and a lower point means vehicle stops dominate. Los Angeles has the highest share of pedestrian stops at every hour, with its largest shares overnight and in the evening and a peak of about 37% at 6 AM. Oakland also peaks at 6 AM, at about 21%, but stays at or below about 10% for most of the rest of the day, partly because its 2013 to 2015 stops, which have no recorded pedestrian stops, are included here. New Orleans is highest around 3 to 4 AM, at about 25%, and again late in the evening. In all three cities the share falls sharply in the early morning, and Los Angeles and New Orleans both reach their lowest share at 8 AM, about 15% and 11%.
-
+ 
 ```{r}
 #| label: disconnect
-
+ 
 # close the database connection
 DBI::dbDisconnect(con_traffic)
 ```
-
+ 
 ## Summary
-
+ 
 I queried three tables from the traffic database (Los Angeles, New Orleans, and Oakland) and stacked the results with UNION so that the three cities could be compared in a single data frame. In SQL, I used LIMIT to preview the data, COUNT(*) with GROUP BY type to count the stops of each type, WHERE and IN to keep only stops labeled vehicular or pedestrian, AVG of type = 'pedestrian' to compute the percentage of pedestrian stops, YEAR() and HOUR() with GROUP BY to summarize by year and by hour, HAVING to remove years with too few stops, and ORDER BY to sort the output. I then plotted the yearly and hourly percentages for each city. One limitation is that each police department records stops in its own way, so some of the differences between cities may reflect record keeping rather than policing, as suspected in Oakland.
-
+ 
 ## Data sources
-
+ 
+Arnold, J. B. (2026). ggthemes: Extra themes, scales and geoms for 'ggplot2' \[R package\]. <https://CRAN.R-project.org/package=ggthemes>
+ 
 Hardin, J. (n.d.). traffic: MariaDB database of Stanford Open Policing Project data, version 2020-04-01 \[Database\]. Pomona College.
-
+ 
+Okabe, M., & Ito, K. (2008). Color universal design (CUD): How to make figures and presentations that are friendly to colorblind people. <https://jfly.uni-koeln.de/color/>
+ 
 Pierson, E., Simoiu, C., Overgoor, J., Corbett-Davies, S., Jenson, D., Shoemaker, A., Ramachandran, V., Barghouty, P., Phillips, C., Shroff, R., & Goel, S. (2020). A large-scale analysis of racial disparities in police stops across the United States. Nature Human Behaviour, 4(7), 736–745. <https://doi.org/10.1038/s41562-020-0858-1>
-
+ 
 Stanford Open Policing Project. (n.d.). Data \[Data set\]. Stanford University. <https://openpolicing.stanford.edu/data/>
