@@ -51,77 +51,77 @@
   {
     "objectID": "presentation.html#two-datasets-one-problem",
     "href": "presentation.html#two-datasets-one-problem",
-    "title": "Hover to Explore",
-    "section": "Two datasets, one problem",
-    "text": "Two datasets, one problem\n\nCoffee ratings: 1,186 rated batches from 14 countries\nPalm trees: 1,995 species in 4 subfamilies\n\nA static plot shows the pattern, but hides the points."
+    "title": "Interactivity on Websites",
+    "section": "",
+    "text": "Coffee ratings: 1,186 rated batches from 14 countries\nPalm trees: 1,995 species in 4 subfamilies\n\nA static plot shows the important pattern, yet it does not allow the reader to see an individual datum."
   },
   {
     "objectID": "presentation.html#which-dot-is-which",
     "href": "presentation.html#which-dot-is-which",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "Which dot is which?",
     "text": "Which dot is which?"
   },
   {
     "objectID": "presentation.html#hover-for-the-details",
     "href": "presentation.html#hover-for-the-details",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "Hover for the details",
     "text": "Hover for the details\n\n\n\n\n\nCoffee: region, variety, processing, score\n\n\n\n\n\n\nPalms: species, subfamily, height"
   },
   {
     "objectID": "presentation.html#coffee-ratings",
     "href": "presentation.html#coffee-ratings",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "Coffee ratings",
     "text": "Coffee ratings\nHover over a dot, drag to zoom, double-click to reset."
   },
   {
     "objectID": "presentation.html#palm-trees",
     "href": "presentation.html#palm-trees",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "Palm trees",
     "text": "Palm trees\nHover over a dot, drag to zoom, double-click to reset."
   },
   {
     "objectID": "presentation.html#what-interactivity-adds",
     "href": "presentation.html#what-interactivity-adds",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "What interactivity adds",
-    "text": "What interactivity adds\n\nHover: details on demand\nZoom: crowded areas up close\nDescribe: a label for screen readers"
+    "text": "What interactivity adds\n\nThe hover option reveals details on demand\nThe zoom isolates crowded areas up close\nThe describe adds a label for screen readers"
   },
   {
     "objectID": "presentation.html#how-its-built",
     "href": "presentation.html#how-its-built",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "How it’s built",
     "text": "How it’s built\n\nplot_ly(\n  palms, x = ~max_stem_height_m, y = ~palm_subfamily,\n  type = \"box\", orientation = \"h\",\n  boxpoints = \"all\",                   # one dot per species\n  text = ~hover, hoverinfo = \"text\"    # label on hover\n) |&gt;\n  layout(xaxis = list(type = \"log\"))   # log scale"
   },
   {
     "objectID": "presentation.html#colorblind-mode",
     "href": "presentation.html#colorblind-mode",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "Colorblind mode",
     "text": "Colorblind mode\nscale_color_colorblind() from ggthemes uses these eight colors:"
   },
   {
     "objectID": "presentation.html#same-data-two-palettes",
     "href": "presentation.html#same-data-two-palettes",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "Same data, two palettes",
     "text": "Same data, two palettes\n\nStandard colorsColorblind-friendly\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nOn the site: Traffic Stops page"
   },
   {
     "objectID": "presentation.html#takeaway",
     "href": "presentation.html#takeaway",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "Takeaway",
-    "text": "Takeaway\nStatic plots show the pattern. Interactive plots let readers explore it.\nhttps://nelson-hernandez47.github.io"
+    "text": "Takeaway\nStatic plots show the pattern, but making interactive plots lets the readers explore it!\nhttps://nelson-hernandez47.github.io"
   },
   {
     "objectID": "presentation.html#sources",
     "href": "presentation.html#sources",
-    "title": "Hover to Explore",
+    "title": "Interactivity on Websites",
     "section": "Sources",
     "text": "Sources\nArnold, J. B. (2026). ggthemes: Extra themes, scales and geoms for ‘ggplot2’ [R package]. https://CRAN.R-project.org/package=ggthemes\nKissling, W. D., Balslev, H., Baker, W. J., et al. (2019). PalmTraits 1.0, a species-level functional trait database of palms worldwide. Scientific Data, 6, 178. https://doi.org/10.1038/s41597-019-0189-0\nLeDoux, J. (2018). Coffee quality database [Data set]. GitHub. https://github.com/jldbc/coffee-quality-database\nOkabe, M., & Ito, K. (2008). Color universal design (CUD): How to make figures and presentations that are friendly to colorblind people. https://jfly.uni-koeln.de/color/\nR for Data Science Online Learning Community. (2020, July 7). Coffee ratings [Data set]. TidyTuesday. https://github.com/rfordatascience/tidytuesday/blob/main/data/2020/2020-07-07/readme.md\nR for Data Science Online Learning Community. (2025, March 18). Palm trees [Data set]. TidyTuesday. https://github.com/rfordatascience/tidytuesday/blob/main/data/2025/2025-03-18/readme.md\nSievert, C. (2020). Interactive web-based data visualization with R, plotly, and shiny. Chapman and Hall/CRC. https://plotly-r.com"
   },
@@ -263,14 +263,14 @@
     "href": "coffee.html",
     "title": "Coffee Ratings",
     "section": "",
-    "text": "Coffee is grown in dozens of countries, and professional tasters score how good each batch of beans is. In this analysis I ask whether some countries’ coffee is rated higher than others’.\nThe ratings come from the Coffee Quality Institute, whose trained reviewers score samples of coffee beans on attributes such as aroma, flavor, and acidity. James LeDoux collected 1,340 of these reviews from the institute’s review pages in January 2018 and put them in a public database so that they could be analyzed (LeDoux, 2018). I downloaded the data from TidyTuesday, which shared LeDoux’s data on July 7, 2020 (R for Data Science Online Learning Community, 2020).\n\n\nCode\nlibrary(tidyverse)\nlibrary(knitr)\n\n# read the TidyTuesday copy of the coffee ratings (one row per rated batch)\ncoffee_ratings &lt;- read_csv(\"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-07/coffee_ratings.csv\")\n\n# one country name lost its apostrophe when the data was saved, so I put it back\ncoffee_ratings &lt;- coffee_ratings |&gt;\n  mutate(country_of_origin = str_replace(country_of_origin, \"^Cote d.Ivoire$\", \"Cote d'Ivoire\"))\n\n\nEach row of the data is one rated batch of beans. Along with information about the farm and how the beans were processed, the data records a score for each tasting attribute, and those scores add up to a total rating out of 100 called “cup points.” I use three variables:\n\ncountry_of_origin: the country where the beans were grown\nspecies: Arabica or Robusta, the two main species of coffee plant\ntotal_cup_points: the batch’s total rating, out of 100\n\nTable 1 shows these variables for the first few batches in the data, which are sorted from the highest rating down.\n\n\nCode\n# show the first rows of the variables I use\ncoffee_ratings |&gt;\n  select(country_of_origin, species, total_cup_points) |&gt;\n  slice_head(n = 6) |&gt;\n  kable(col.names = c(\"Country of origin\", \"Species\", \"Total cup points\"))\n\n\n\n\nTable 1: The first six rated batches in the data and the three variables used in this analysis\n\n\n\n\n\n\nCountry of origin\nSpecies\nTotal cup points\n\n\n\n\nEthiopia\nArabica\n90.58\n\n\nEthiopia\nArabica\n89.92\n\n\nGuatemala\nArabica\n89.75\n\n\nEthiopia\nArabica\n89.00\n\n\nEthiopia\nArabica\n88.83\n\n\nBrazil\nArabica\n88.83\n\n\n\n\n\n\n\n\nSome countries have many more rated batches than others, so before comparing ratings, Figure 1 shows how many batches each country has.\n\n\nCode\ncoffee_ratings |&gt;\n  filter(!is.na(country_of_origin)) |&gt;\n  count(country_of_origin) |&gt;\n  # put the countries with the most batches at the top\n  mutate(country_of_origin = fct_reorder(country_of_origin, n)) |&gt;\n  ggplot(aes(x = n, y = country_of_origin)) +\n  geom_col(fill = \"#e8d5c0\") +\n  geom_vline(xintercept = 25, linetype = \"dashed\") +   # the cutoff used below\n  labs(\n    title = \"Number of rated batches by country of origin\",\n    x = \"Number of rated batches\",\n    y = \"Country of origin\",\n    caption = \"Data: Coffee Quality Institute, via LeDoux (2018) and TidyTuesday\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\n\nFigure 1: Number of rated coffee batches from each country of origin. The dashed line marks 25 batches, the minimum I use to compare countries.\n\n\n\n\n\nThe counts range from 236 batches from Mexico down to a single batch from a few countries. A box plot based on one or two ratings would say little about a country, so in the next section I only compare the 14 countries with at least 25 rated batches."
+    "text": "Coffee is grown in dozens of countries, and professional tasters score how good each batch of beans is. In this analysis I ask whether some countries’ coffee is rated higher than others.\nThe ratings come from the Coffee Quality Institute, whose trained reviewers score samples of coffee beans on attributes such as aroma, flavor, and acidity. James LeDoux collected 1,340 of these reviews from the institute’s review pages in January 2018 and put them in a public database so that they could be analyzed (LeDoux, 2018). I downloaded the data from TidyTuesday, which shared LeDoux’s data on July 7, 2020 (R for Data Science Online Learning Community, 2020).\n\n\nCode\nlibrary(tidyverse)\nlibrary(knitr)\n\n# read the TidyTuesday copy of the coffee ratings (one row per rated batch)\ncoffee_ratings &lt;- read_csv(\"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-07/coffee_ratings.csv\")\n\n# one country name lost its apostrophe when the data was saved, so I put it back\ncoffee_ratings &lt;- coffee_ratings |&gt;\n  mutate(country_of_origin = str_replace(country_of_origin, \"^Cote d.Ivoire$\", \"Cote d'Ivoire\"))\n\n\nEach row of the data is one rated batch of beans. Along with information about the farm and how the beans were processed, the data records a score for each tasting attribute, and those scores add up to a total rating out of 100 called “cup points.” I use three variables:\n\ncountry_of_origin: the country where the beans were grown\nspecies: Arabica or Robusta, the two main species of coffee plant\ntotal_cup_points: the batch’s total rating, out of 100\n\nTable 1 shows these variables for the first few batches in the data, which are sorted from the highest rating down.\n\n\nCode\n# show the first rows of the variables I use\ncoffee_ratings |&gt;\n  select(country_of_origin, species, total_cup_points) |&gt;\n  slice_head(n = 6) |&gt;\n  kable(col.names = c(\"Country of origin\", \"Species\", \"Total cup points\"))\n\n\n\n\nTable 1: The first six rated batches in the data and the three variables used in this analysis\n\n\n\n\n\n\nCountry of origin\nSpecies\nTotal cup points\n\n\n\n\nEthiopia\nArabica\n90.58\n\n\nEthiopia\nArabica\n89.92\n\n\nGuatemala\nArabica\n89.75\n\n\nEthiopia\nArabica\n89.00\n\n\nEthiopia\nArabica\n88.83\n\n\nBrazil\nArabica\n88.83\n\n\n\n\n\n\n\n\nSome countries have many more rated batches than others, so before comparing ratings, Figure 1 shows how many batches each country has.\n\n\nCode\ncoffee_ratings |&gt;\n  filter(!is.na(country_of_origin)) |&gt;\n  count(country_of_origin) |&gt;\n  # put the countries with the most batches at the top\n  mutate(country_of_origin = fct_reorder(country_of_origin, n)) |&gt;\n  ggplot(aes(x = n, y = country_of_origin)) +\n  geom_col(fill = \"#e8d5c0\") +\n  geom_vline(xintercept = 25, linetype = \"dashed\") +   # the cutoff used below\n  labs(\n    title = \"Number of rated batches by country of origin\",\n    x = \"Number of rated batches\",\n    y = \"Country of origin\",\n    caption = \"Data: Coffee Quality Institute, via LeDoux (2018) and TidyTuesday\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\n\nFigure 1: Number of rated coffee batches from each country of origin. The dashed line marks 25 batches, the minimum I use to compare countries.\n\n\n\n\n\nThe counts range from 236 batches from Mexico down to a single batch from a few countries. A box plot based on one or two ratings would say little about a country, so in the next section I only compare the 14 countries with at least 25 rated batches."
   },
   {
     "objectID": "coffee.html#the-data",
     "href": "coffee.html#the-data",
     "title": "Coffee Ratings",
     "section": "",
-    "text": "Coffee is grown in dozens of countries, and professional tasters score how good each batch of beans is. In this analysis I ask whether some countries’ coffee is rated higher than others’.\nThe ratings come from the Coffee Quality Institute, whose trained reviewers score samples of coffee beans on attributes such as aroma, flavor, and acidity. James LeDoux collected 1,340 of these reviews from the institute’s review pages in January 2018 and put them in a public database so that they could be analyzed (LeDoux, 2018). I downloaded the data from TidyTuesday, which shared LeDoux’s data on July 7, 2020 (R for Data Science Online Learning Community, 2020).\n\n\nCode\nlibrary(tidyverse)\nlibrary(knitr)\n\n# read the TidyTuesday copy of the coffee ratings (one row per rated batch)\ncoffee_ratings &lt;- read_csv(\"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-07/coffee_ratings.csv\")\n\n# one country name lost its apostrophe when the data was saved, so I put it back\ncoffee_ratings &lt;- coffee_ratings |&gt;\n  mutate(country_of_origin = str_replace(country_of_origin, \"^Cote d.Ivoire$\", \"Cote d'Ivoire\"))\n\n\nEach row of the data is one rated batch of beans. Along with information about the farm and how the beans were processed, the data records a score for each tasting attribute, and those scores add up to a total rating out of 100 called “cup points.” I use three variables:\n\ncountry_of_origin: the country where the beans were grown\nspecies: Arabica or Robusta, the two main species of coffee plant\ntotal_cup_points: the batch’s total rating, out of 100\n\nTable 1 shows these variables for the first few batches in the data, which are sorted from the highest rating down.\n\n\nCode\n# show the first rows of the variables I use\ncoffee_ratings |&gt;\n  select(country_of_origin, species, total_cup_points) |&gt;\n  slice_head(n = 6) |&gt;\n  kable(col.names = c(\"Country of origin\", \"Species\", \"Total cup points\"))\n\n\n\n\nTable 1: The first six rated batches in the data and the three variables used in this analysis\n\n\n\n\n\n\nCountry of origin\nSpecies\nTotal cup points\n\n\n\n\nEthiopia\nArabica\n90.58\n\n\nEthiopia\nArabica\n89.92\n\n\nGuatemala\nArabica\n89.75\n\n\nEthiopia\nArabica\n89.00\n\n\nEthiopia\nArabica\n88.83\n\n\nBrazil\nArabica\n88.83\n\n\n\n\n\n\n\n\nSome countries have many more rated batches than others, so before comparing ratings, Figure 1 shows how many batches each country has.\n\n\nCode\ncoffee_ratings |&gt;\n  filter(!is.na(country_of_origin)) |&gt;\n  count(country_of_origin) |&gt;\n  # put the countries with the most batches at the top\n  mutate(country_of_origin = fct_reorder(country_of_origin, n)) |&gt;\n  ggplot(aes(x = n, y = country_of_origin)) +\n  geom_col(fill = \"#e8d5c0\") +\n  geom_vline(xintercept = 25, linetype = \"dashed\") +   # the cutoff used below\n  labs(\n    title = \"Number of rated batches by country of origin\",\n    x = \"Number of rated batches\",\n    y = \"Country of origin\",\n    caption = \"Data: Coffee Quality Institute, via LeDoux (2018) and TidyTuesday\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\n\nFigure 1: Number of rated coffee batches from each country of origin. The dashed line marks 25 batches, the minimum I use to compare countries.\n\n\n\n\n\nThe counts range from 236 batches from Mexico down to a single batch from a few countries. A box plot based on one or two ratings would say little about a country, so in the next section I only compare the 14 countries with at least 25 rated batches."
+    "text": "Coffee is grown in dozens of countries, and professional tasters score how good each batch of beans is. In this analysis I ask whether some countries’ coffee is rated higher than others.\nThe ratings come from the Coffee Quality Institute, whose trained reviewers score samples of coffee beans on attributes such as aroma, flavor, and acidity. James LeDoux collected 1,340 of these reviews from the institute’s review pages in January 2018 and put them in a public database so that they could be analyzed (LeDoux, 2018). I downloaded the data from TidyTuesday, which shared LeDoux’s data on July 7, 2020 (R for Data Science Online Learning Community, 2020).\n\n\nCode\nlibrary(tidyverse)\nlibrary(knitr)\n\n# read the TidyTuesday copy of the coffee ratings (one row per rated batch)\ncoffee_ratings &lt;- read_csv(\"https://raw.githubusercontent.com/rfordatascience/tidytuesday/main/data/2020/2020-07-07/coffee_ratings.csv\")\n\n# one country name lost its apostrophe when the data was saved, so I put it back\ncoffee_ratings &lt;- coffee_ratings |&gt;\n  mutate(country_of_origin = str_replace(country_of_origin, \"^Cote d.Ivoire$\", \"Cote d'Ivoire\"))\n\n\nEach row of the data is one rated batch of beans. Along with information about the farm and how the beans were processed, the data records a score for each tasting attribute, and those scores add up to a total rating out of 100 called “cup points.” I use three variables:\n\ncountry_of_origin: the country where the beans were grown\nspecies: Arabica or Robusta, the two main species of coffee plant\ntotal_cup_points: the batch’s total rating, out of 100\n\nTable 1 shows these variables for the first few batches in the data, which are sorted from the highest rating down.\n\n\nCode\n# show the first rows of the variables I use\ncoffee_ratings |&gt;\n  select(country_of_origin, species, total_cup_points) |&gt;\n  slice_head(n = 6) |&gt;\n  kable(col.names = c(\"Country of origin\", \"Species\", \"Total cup points\"))\n\n\n\n\nTable 1: The first six rated batches in the data and the three variables used in this analysis\n\n\n\n\n\n\nCountry of origin\nSpecies\nTotal cup points\n\n\n\n\nEthiopia\nArabica\n90.58\n\n\nEthiopia\nArabica\n89.92\n\n\nGuatemala\nArabica\n89.75\n\n\nEthiopia\nArabica\n89.00\n\n\nEthiopia\nArabica\n88.83\n\n\nBrazil\nArabica\n88.83\n\n\n\n\n\n\n\n\nSome countries have many more rated batches than others, so before comparing ratings, Figure 1 shows how many batches each country has.\n\n\nCode\ncoffee_ratings |&gt;\n  filter(!is.na(country_of_origin)) |&gt;\n  count(country_of_origin) |&gt;\n  # put the countries with the most batches at the top\n  mutate(country_of_origin = fct_reorder(country_of_origin, n)) |&gt;\n  ggplot(aes(x = n, y = country_of_origin)) +\n  geom_col(fill = \"#e8d5c0\") +\n  geom_vline(xintercept = 25, linetype = \"dashed\") +   # the cutoff used below\n  labs(\n    title = \"Number of rated batches by country of origin\",\n    x = \"Number of rated batches\",\n    y = \"Country of origin\",\n    caption = \"Data: Coffee Quality Institute, via LeDoux (2018) and TidyTuesday\"\n  ) +\n  theme_minimal()\n\n\n\n\n\n\n\n\nFigure 1: Number of rated coffee batches from each country of origin. The dashed line marks 25 batches, the minimum I use to compare countries.\n\n\n\n\n\nThe counts range from 236 batches from Mexico down to a single batch from a few countries. A box plot based on one or two ratings would say little about a country, so in the next section I only compare the 14 countries with at least 25 rated batches."
   },
   {
     "objectID": "coffee.html#ratings-by-country-of-origin",
@@ -418,5 +418,12 @@
     "title": "The Office",
     "section": "Data source",
     "text": "Data source\nanujjain7. (n.d.). The Office IMDb ratings dataset [Data set]. data.world. https://data.world/anujjain7/the-office-imdb-ratings-dataset\nForever Dreaming. (n.d.). The Office transcripts. https://transcripts.foreverdreaming.org\nLindblad, B. (2022). schrute: The entire transcript from The Office in tidy format (R package version 1.0.1). CRAN. https://CRAN.R-project.org/package=schrute\nR for Data Science Online Learning Community. (2020, March 17). The Office: Words and numbers [Data set]. TidyTuesday. https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-03-17"
+  },
+  {
+    "objectID": "presentation.html",
+    "href": "presentation.html",
+    "title": "Interactivity on Websites",
+    "section": "",
+    "text": "Coffee ratings: 1,186 rated batches from 14 countries\nPalm trees: 1,995 species in 4 subfamilies\n\nA static plot shows the important pattern, yet it does not allow the reader to see an individual datum."
   }
 ]

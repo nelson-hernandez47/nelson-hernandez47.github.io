@@ -1,5 +1,5 @@
 ---
-title: "Hover to Explore"
+title: "Interactivity on Websites"
 author: "Nelson Hernandez"
 subtitle: "December 18, 2026"
 format:
@@ -64,7 +64,7 @@ n_subfamilies <- palms |> distinct(palm_subfamily) |> nrow()
 - Coffee ratings: `r scales::comma(n_batches)` rated batches from `r n_countries` countries
 - Palm trees: `r scales::comma(n_species)` species in `r n_subfamilies` subfamilies
 
-A static plot shows the pattern, but hides the points.
+A static plot shows the important pattern, yet it does not allow the reader to see an individual datum.
 
 ## Which dot is which?
 
@@ -150,9 +150,9 @@ plot_ly(
 
 ## What interactivity adds
 
-- Hover: details on demand
-- Zoom: crowded areas up close
-- Describe: a label for screen readers
+- The hover option reveals details on demand
+- The zoom isolates crowded areas up close
+- The describe adds a label for screen readers
 
 ## How it's built
 
@@ -229,7 +229,7 @@ On the site: Traffic Stops page
 
 ## Takeaway
 
-Static plots show the pattern. Interactive plots let readers explore it.
+Static plots show the pattern, but making interactive plots lets the readers explore it!
 
 <https://nelson-hernandez47.github.io>
 

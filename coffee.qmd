@@ -14,7 +14,7 @@ execute:
 
 ## The data
 
-Coffee is grown in dozens of countries, and professional tasters score how good each batch of beans is. In this analysis I ask whether some countries' coffee is rated higher than others'.
+Coffee is grown in dozens of countries, and professional tasters score how good each batch of beans is. In this analysis I ask whether some countries' coffee is rated higher than others.
 
 The ratings come from the Coffee Quality Institute, whose trained reviewers score samples of coffee beans on attributes such as aroma, flavor, and acidity. James LeDoux collected 1,340 of these reviews from the institute's review pages in January 2018 and put them in a public database so that they could be analyzed (LeDoux, 2018). I downloaded the data from TidyTuesday, which shared LeDoux's data on July 7, 2020 (R for Data Science Online Learning Community, 2020).
 
